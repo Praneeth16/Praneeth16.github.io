@@ -1,0 +1,1194 @@
+---
+import '../../../styles/looped-series.css';
+import Part2ArchitectureStepper from '../../../components/looped/Part2ArchitectureStepper';
+import DatabricksCostExplorer from '../../../components/looped/DatabricksCostExplorer';
+
+const title = 'Looped Transformers, Part 2: Running Inkling 2 Mini on Databricks AI Runtime';
+const description =
+  'Field guide to Thinking Machines Lab Inkling 2 Mini: tracing the 24 to 48 layer forward pass, running on Databricks AIR, deploying Custom LLM Serving, and modeling H100 serving economics.';
+const url = 'https://praneeth16.github.io/blog/looped-transformers-part-2/';
+
+const airCell1 = `# Cell 1: Install Day-0 compatible stack in AIR Standard v6
+%uv pip install -q --upgrade "torch>=2.6" "transformers>=4.57" accelerate huggingface_hub
+# Restart Python kernel if prompted by the Databricks notebook UI`;
+
+const airCell2 = `# Cell 2: Load thinkingmachines/Inkling-2-Mini and run warm-up plus timed ticket triage
+import time
+import torch
+from transformers import AutoProcessor, AutoModelForMultimodalLM
+
+MODEL_ID = "thinkingmachines/Inkling-2-Mini"
+processor = AutoProcessor.from_pretrained(MODEL_ID)
+model = AutoModelForMultimodalLM.from_pretrained(
+    MODEL_ID,
+    dtype=torch.bfloat16,  # preserves native NVFP4/MXFP8 expert tensors; BF16 for attn/head
+    device_map="auto",
+)
+
+messages = [{
+    "role": "user",
+    "content": [{
+        "type": "text",
+        "text": (
+            "Extract severity, service, and routing_queue as strict JSON: "
+            "Customer Acme Corp reports EU-West checkout latency spiked to 4.2s "
+            "after v2.14 deploy; HTTP 504 on /v2/orders."
+        ),
+    }],
+}]
+
+inputs = processor.apply_chat_template(
+    messages,
+    reasoning_effort="low",  # 0.2 trims verbose CoT for structured extraction
+    tokenize=True,
+    add_generation_prompt=True,
+    return_dict=True,
+    return_tensors="pt",
+).to(model.device)
+prompt_len = inputs["input_ids"].shape[-1]
+
+# 1. Warm-up pass (compiles CUDA kernels and populates allocator)
+with torch.inference_mode():
+    _ = model.generate(**inputs, max_new_tokens=32, do_sample=False)
+torch.cuda.synchronize()
+
+# 2. Measured generation pass
+t0 = time.perf_counter()
+with torch.inference_mode():
+    out = model.generate(**inputs, max_new_tokens=256, do_sample=False)
+torch.cuda.synchronize()
+elapsed_s = time.perf_counter() - t0
+
+gen_tokens = out.shape[-1] - prompt_len
+print(processor.decode(out[0][prompt_len:], skip_special_tokens=True))
+print(f"\\nPrompt tokens: {prompt_len} | Output tokens: {gen_tokens}")
+print(f"End-to-end latency: {elapsed_s:.2f}s | Throughput: {gen_tokens / elapsed_s:.1f} tok/s")`;
+
+const deployScript = `# Untested reference deployment script (AIR Standard v6 + 1x H100 notebook)
+# Step 1: Download weights to local disk and verify vLLM locally on port 3000 first
+from huggingface_hub import snapshot_download
+snapshot_download("thinkingmachines/Inkling-2-Mini", local_dir="/tmp/inkling-2-mini")
+
+# Step 2: Log vLLM entrypoint to MLflow and register to Unity Catalog
+import mlflow
+from mlflow.pyfunc.model import ChatCompletionResponse, ChatModel
+
+class Placeholder(ChatModel):
+    def predict(self, context, messages, params):
+        return ChatCompletionResponse.from_dict({"choices": []})
+
+vllm_entrypoint = (
+    "python -u -m vllm.entrypoints.openai.api_server "
+    "--model inkling-2-mini --served-model-name inkling-2-mini "
+    "--max-model-len 262144 --gpu-memory-utilization 0.90 "
+    "--reasoning-parser inkling --tool-call-parser inkling --enable-auto-tool-choice "
+    # Optional for low-batch latency:
+    # '--speculative-config {"method":"dspark","num_speculative_tokens":7,"draft_sample_method":"probabilistic"} '
+    "--host 0.0.0.0 --port 8080"
+)
+
+model_info = mlflow.pyfunc.log_model(
+    name="inkling-2-mini",
+    python_model=Placeholder(),
+    artifacts={"model_dir": "/tmp/inkling-2-mini"},
+    metadata={"task": "llm/v1/chat", "entrypoint": vllm_entrypoint},
+)
+
+uc_model = mlflow.register_model(
+    model_info.model_uri,
+    "main.ai_models.inkling_2_mini",
+    env_pack="databricks_model_serving",
+)
+
+# Step 3: Create the GPU_XLARGE (1x H100) endpoint
+from databricks.sdk import WorkspaceClient
+from databricks.sdk.service.serving import (
+    EndpointCoreConfigInput,
+    ServedEntityInput,
+    ServingModelWorkloadType,
+)
+
+w = WorkspaceClient()
+w.serving_endpoints.create_and_wait(
+    name="inkling-2-mini-triage",
+    config=EndpointCoreConfigInput(
+        name="inkling-2-mini-triage",
+        served_entities=[ServedEntityInput(
+            entity_name="main.ai_models.inkling_2_mini",
+            entity_version=str(uc_model.version),
+            workload_type=ServingModelWorkloadType.GPU_XLARGE,
+            workload_size="Small",
+            scale_to_zero_enabled=False,  # required on GPU_XLARGE
+        )],
+    ),
+)
+
+# Step 4: Query with the OpenAI client on our running ticket-triage example
+from openai import OpenAI
+client = OpenAI(api_key=DATABRICKS_TOKEN, base_url=f"{DATABRICKS_HOST}/serving-endpoints")
+resp = client.chat.completions.create(
+    model="inkling-2-mini-triage",
+    messages=[{
+        "role": "user",
+        "content": (
+            "Extract severity, service, and routing_queue as JSON: "
+            "Customer Acme Corp reports EU-West checkout latency spiked to 4.2s "
+            "after v2.14 deploy; HTTP 504 on /v2/orders."
+        ),
+    }],
+    max_tokens=256,
+)
+print(resp.choices[0].message.content)`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | Praneeth Paikray</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <div class="ls-article">
+      <header class="ls-header">
+        <div class="ls-header-inner">
+          <a class="ls-brand" href="/">Praneeth Paikray</a>
+          <nav class="ls-nav" aria-label="Primary navigation">
+            <a href="/blog/looped-transformers-part-1/">Part 1</a>
+            <a href="/blog/looped-transformers-part-2/" aria-current="page">Part 2</a>
+            <a href="/#writing-title">All writing</a>
+          </nav>
+        </div>
+      </header>
+
+      <div class="ls-lead">
+        <h1>Inside Inkling 2 Mini: from looped forward pass to Databricks serving economics</h1>
+        <p class="ls-lead-summary">
+          Part 2 standalone field guide for enterprise AI architects: verifying Thinking Machines
+          Lab's Inkling 2 Mini, tracing its 24-physical to 48-logical forward pass, running it on
+          Databricks AI Runtime and Custom LLM Serving, and modeling where looping cuts cost.
+        </p>
+        <div class="ls-meta-row">
+          <span>Praneeth Paikray · <time datetime="2026-11-27">27 Nov 2026</time> · Databricks field guide</span>
+          <div class="ls-series-switch">
+            <a href="/blog/looped-transformers-part-1/">← Read Part 1: Architecture breakdown</a>
+            <span>Reading Part 2 of 2</span>
+          </div>
+        </div>
+      </div>
+
+      <main class="ls-body">
+        <div class="ls-thesis">
+          <p>
+            <strong>Operating verdict:</strong> Inkling 2 Mini matches or beats dense 27B open
+            models on agentic coding and document parsing using roughly 5x fewer effective active
+            parameters, yet on Databricks today it requires a{' '}
+            <strong>1x H100 (<code>GPU_XLARGE</code>, $7.00/hr)</strong> and a Day-0 vLLM nightly
+            build. Pilot it on <strong>complex PDF and invoice extraction</strong> first, never on
+            simple ticket routing where a 4B model on an A10G ($1.40/hr) is already cheaper.
+          </p>
+        </div>
+
+        <h2>Verified model profile and publisher disclosures</h2>
+        <p>
+          Every specification below is verified against the{' '}
+          <a
+            href="https://thinkingmachines.ai/model-card/inkling-2-mini/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Inkling 2 Mini Model Card
+          </a>
+          , the{' '}
+          <a
+            href="https://thinkingmachines.ai/news/inkling-2-mini/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Thinking Machines Lab release post
+          </a>
+          , the{' '}
+          <a
+            href="https://huggingface.co/thinkingmachines/Inkling-2-Mini"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Hugging Face repository
+          </a>
+          , and the{' '}
+          <a
+            href="https://vllm.ai/blog/2026-11-20-inkling2-mini"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Day-0 vLLM engineering post
+          </a>{' '}
+          (all published November 20, 2026).
+        </p>
+
+        <dl class="ls-spec-grid ls-wide">
+          <div>
+            <dt>Official name and publisher</dt>
+            <dd>Inkling 2 Mini, Thinking Machines Lab, Inc.</dd>
+          </div>
+          <div>
+            <dt>Hugging Face checkpoints</dt>
+            <dd>
+              <code>thinkingmachines/Inkling-2-Mini</code> (fixed 3-pass)
+              <br />
+              <code>thinkingmachines/TML-d24-varloop-research</code> (variable)
+            </dd>
+          </div>
+          <div>
+            <dt>Release date and license</dt>
+            <dd>November 20, 2026 · Apache 2.0 (with Model AUP)</dd>
+          </div>
+          <div>
+            <dt>Architecture and context</dt>
+            <dd>
+              Multimodal looped MoE (<code>inkling2_loop</code>), 24 physical / 48 logical layers,
+              1M context, 23-layer ViT
+            </dd>
+          </div>
+          <div>
+            <dt>Parameters (total / active / effective)</dt>
+            <dd>26.4B total · 3.4B unique active · 5.4B effective active (8 of 128 SwiGLU experts)</dd>
+          </div>
+          <div>
+            <dt>Native precision and disk footprint</dt>
+            <dd>
+              NVFP4 (L0 to L19 experts) + MXFP8 (L20 to L23 experts) + BF16/FP32 · ~20 GB incl. 0.6
+              GB DSpark draft
+            </dd>
+          </div>
+        </dl>
+
+        <div class="ls-caveat">
+          <p>
+            <strong>Not disclosed by the publisher:</strong> Thinking Machines Lab has not published
+            total pretraining token count, exact dataset proportions, learning-rate or batch-size
+            schedules, exact knowledge cutoff date, or the parameter count of the internal Inkling
+            teacher model used for healing distillation.
+          </p>
+        </div>
+
+        <p>
+          Throughout this guide we carry one concrete enterprise request (automated incident triage
+          and strict JSON extraction) from one forward pass to a Databricks AIR notebook, a Custom
+          LLM Serving endpoint, and a live cost model:
+        </p>
+        <div class="ls-prompt-strip">
+          Prompt: "Extract severity, service, and routing_queue as JSON: Customer Acme Corp reports
+          EU-West checkout latency spiked to 4.2s after v2.14 deploy; HTTP 504 on /v2/orders."
+        </div>
+
+        <h2>What happens during one forward pass</h2>
+        <p>
+          In plain English, Inkling 2 Mini acts like an editor who reads a ticket once to parse the
+          raw text, runs it through a 12-layer reasoning workshop <strong>three times</strong> while
+          passing structured notes forward, and hands the result to a 6-layer finishing desk to
+          produce the next token.
+        </p>
+        <p>
+          Under the hood, the{' '}
+          <a href="https://huggingface.co/blog/inkling2mini" target="_blank" rel="noopener noreferrer">
+            Hugging Face breakdown
+          </a>{' '}
+          and{' '}
+          <a
+            href="https://vllm.ai/blog/2026-11-20-inkling2-mini"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            vLLM Day-0 guide
+          </a>{' '}
+          specify five mechanics using 0-indexed physical layers (<code>L0</code> through{' '}
+          <code>L23</code>):
+        </p>
+        <ul>
+          <li>
+            <strong>Tokenization and multimodal projection:</strong> UTF-8 text tokens (and optional
+            images via a 23-layer ViT) project into hidden width <code>2,304</code>. The chat
+            template injects a numeric <code>reasoning_effort</code> setting (default{' '}
+            <code>high = 0.9</code>).
+          </li>
+          <li>
+            <strong>Prelude (Layers 0 to 5, runs once):</strong> Block 1 consists of 5
+            sliding-window attention layers (1,024-token window) and 1 full-attention layer (24 Q
+            heads, 8 KV heads, relative-bias attention with learned output gate and sink, short
+            convolutions, and top-8 of 128 SwiGLU experts of width <code>1,152</code>).
+          </li>
+          <li>
+            <strong>Loop core (Layers 6 to 17, runs three times with shared weights):</strong>{' '}
+            Blocks 2 and 3. Crucially, <strong>every pass restarts from the prelude output</strong>{' '}
+            rather than chaining raw pass outputs directly. From Pass 2 onward, each core layer's
+            four sublayer inputs (Q, K, V, and MLP, totaling <strong>48 messages per token per pass</strong>)
+            read a cross-pass message from the previous pass's attention-residual blocks and merge it
+            via a <strong>rank-64 gated controller</strong>:{' '}
+            <code>h = W_down · [rms(x), rms(m)]</code>,{' '}
+            <code>out = (1 - tanh(W_forget · h)) · x + tanh(W_gain · h) · m</code>.
+          </li>
+          <li>
+            <strong>Isolated per-pass memory:</strong> Every visit through the 12 core layers writes
+            its own KV cache and short-convolution state. The 24 physical layers therefore maintain{' '}
+            <strong>48 KV caches and 48 conv-state caches</strong>.
+          </li>
+          <li>
+            <strong>Coda (Layers 18 to 23, runs once) and DSpark draft:</strong> Block 4 (with
+            MXFP8 experts in layers 20 to 23) feeds the BF16/FP32 language-model head. An optional
+            bundled 3-layer <strong>DSpark</strong> speculator taps hidden states at visits 5, 23,
+            41, and 48 to draft up to 7 speculative tokens.
+          </li>
+        </ul>
+
+        <figure class="ls-figure ls-wide">
+          <div class="ls-fig-title">
+            Inkling 2 Mini macro pass (left) and exploded view of one looped core layer with rank-64 cross-pass gating (right)
+          </div>
+          <svg
+            viewBox="0 0 760 506"
+            role="img"
+            aria-label="Two-panel architectural diagram of Inkling 2 Mini showing Prelude, 3-pass Loop Core, Coda, and DSpark on the left, and an exploded rank-64 gated core layer with hybrid attention and sparse MoE on the right"
+          >
+            <defs>
+              <marker id="ik-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0E131A" />
+              </marker>
+              <marker id="ik-good" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#137333" />
+              </marker>
+              <marker id="ik-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#9A5B13" />
+              </marker>
+            </defs>
+
+            <text x="14" y="24" font-family="Inclusive Sans, sans-serif" font-size="14.5" font-weight="700" fill="#0E131A">
+              Full forward pass (24 physical to 48 logical)
+            </text>
+
+            <rect x="14" y="38" width="144" height="40" rx="5" fill="#F2F4F7" stroke="#0E131A" stroke-width="1.2" />
+            <text x="86" y="56" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="12" font-weight="700" fill="#0E131A">
+              Text tokens
+            </text>
+            <text x="86" y="71" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" fill="#4E5969">
+              [T, 2304] · &lt;=1M
+            </text>
+
+            <rect x="168" y="38" width="144" height="40" rx="5" fill="#F2F4F7" stroke="#4E5969" stroke-width="1.2" stroke-dasharray="4 3" />
+            <text x="240" y="56" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="12" font-weight="600" fill="#2E3744">
+              Image (optional)
+            </text>
+            <text x="240" y="71" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" fill="#4E5969">
+              23-layer ViT
+            </text>
+
+            <line x1="86" y1="78" x2="86" y2="100" stroke="#0E131A" stroke-width="1.5" marker-end="url(#ik-arr)" />
+            <path d="M 240 78 L 240 90 L 122 90 L 122 100" fill="none" stroke="#4E5969" stroke-width="1.2" marker-end="url(#ik-arr)" />
+
+            <rect x="14" y="102" width="298" height="54" rx="5" fill="#FFFFFF" stroke="#0E131A" stroke-width="1.4" />
+            <text x="28" y="124" font-family="Inclusive Sans, sans-serif" font-size="13" font-weight="700" fill="#0E131A">
+              Prelude · Layers 0 to 5 (runs 1x)
+            </text>
+            <text x="28" y="144" font-family="DM Mono, monospace" font-size="11" fill="#4E5969">
+              Block 1 · NVFP4 experts · 6 KV slots
+            </text>
+
+            <line x1="70" y1="156" x2="70" y2="188" stroke="#0E131A" stroke-width="1.5" marker-end="url(#ik-arr)" />
+            <path d="M 70 172 L 164 172 L 164 188" fill="none" stroke="#0E131A" stroke-width="1.3" marker-end="url(#ik-arr)" />
+            <path d="M 164 172 L 258 172 L 258 188" fill="none" stroke="#0E131A" stroke-width="1.3" marker-end="url(#ik-arr)" />
+            <text x="312" y="169" text-anchor="end" font-family="Inclusive Sans, sans-serif" font-size="11" font-weight="600" fill="#0E131A">
+              Prelude feeds all 3
+            </text>
+
+            <rect x="14" y="190" width="298" height="128" rx="6" fill="#EBF2FC" stroke="#174EA6" stroke-width="1.8" />
+            <text x="28" y="212" font-family="Inclusive Sans, sans-serif" font-size="13" font-weight="700" fill="#174EA6">
+              Loop core · Layers 6 to 17 (x3 shared)
+            </text>
+
+            <rect x="24" y="224" width="82" height="78" rx="4" fill="#FFFFFF" stroke="#174EA6" stroke-width="1.2" />
+            <text x="65" y="244" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="12.5" font-weight="700" fill="#174EA6">
+              Pass 1
+            </text>
+            <text x="65" y="262" text-anchor="middle" font-family="DM Mono, monospace" font-size="10.5" fill="#2E3744">
+              v7 to v18
+            </text>
+            <text x="65" y="280" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="10.5" fill="#4E5969">
+              12 KV slots
+            </text>
+
+            <line x1="106" y1="262" x2="120" y2="262" stroke="#137333" stroke-width="1.6" marker-end="url(#ik-good)" />
+
+            <rect x="122" y="224" width="82" height="78" rx="4" fill="#FFFFFF" stroke="#174EA6" stroke-width="1.2" />
+            <text x="163" y="244" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="12.5" font-weight="700" fill="#174EA6">
+              Pass 2
+            </text>
+            <text x="163" y="262" text-anchor="middle" font-family="DM Mono, monospace" font-size="10.5" fill="#2E3744">
+              v19 to v30
+            </text>
+            <text x="163" y="280" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="10.5" fill="#137333">
+              +48 msgs
+            </text>
+
+            <line x1="204" y1="262" x2="218" y2="262" stroke="#137333" stroke-width="1.6" marker-end="url(#ik-good)" />
+
+            <rect x="220" y="224" width="82" height="78" rx="4" fill="#FFFFFF" stroke="#174EA6" stroke-width="1.6" />
+            <text x="261" y="244" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="12.5" font-weight="700" fill="#174EA6">
+              Pass 3
+            </text>
+            <text x="261" y="262" text-anchor="middle" font-family="DM Mono, monospace" font-size="10.5" fill="#2E3744">
+              v31 to v42
+            </text>
+            <text x="261" y="280" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="10.5" fill="#137333">
+              +48 msgs
+            </text>
+
+            <line x1="261" y1="318" x2="261" y2="340" stroke="#0E131A" stroke-width="1.5" marker-end="url(#ik-arr)" />
+            <rect x="14" y="342" width="298" height="54" rx="5" fill="#FFFFFF" stroke="#0E131A" stroke-width="1.4" />
+            <text x="28" y="364" font-family="Inclusive Sans, sans-serif" font-size="13" font-weight="700" fill="#0E131A">
+              Coda · Layers 18 to 23 (runs 1x)
+            </text>
+            <text x="28" y="384" font-family="DM Mono, monospace" font-size="11" fill="#4E5969">
+              L20 to L23 MXFP8 · LM Head -&gt; Logits
+            </text>
+
+            <rect x="14" y="414" width="298" height="56" rx="5" fill="#FEF4E6" stroke="#9A5B13" stroke-width="1.3" />
+            <text x="26" y="434" font-family="Inclusive Sans, sans-serif" font-size="12.5" font-weight="700" fill="#9A5B13">
+              Bundled DSpark draft (3 layers, 0.6 GB)
+            </text>
+            <text x="26" y="452" font-family="DM Mono, monospace" font-size="11" fill="#2E3744">
+              Taps visits 5, 23, 41, 48 -&gt; drafts &lt;=7 tokens
+            </text>
+            <line x1="163" y1="396" x2="163" y2="412" stroke="#9A5B13" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#ik-warn)" />
+
+            <line x1="302" y1="224" x2="352" y2="40" stroke="#174EA6" stroke-width="1.1" stroke-dasharray="4 3" />
+            <line x1="302" y1="302" x2="352" y2="470" stroke="#174EA6" stroke-width="1.1" stroke-dasharray="4 3" />
+
+            <rect x="352" y="38" width="394" height="432" rx="8" fill="#FFFFFF" stroke="#174EA6" stroke-width="1.6" />
+            <text x="368" y="24" font-family="Inclusive Sans, sans-serif" font-size="14.5" font-weight="700" fill="#174EA6">
+              Inside one looped core layer (Passes 2 and 3)
+            </text>
+
+            <rect x="368" y="54" width="166" height="42" rx="4" fill="#F2F4F7" stroke="#4E5969" stroke-width="1.1" />
+            <text x="451" y="72" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="12" font-weight="700" fill="#0E131A">
+              Layer input x
+            </text>
+            <text x="451" y="88" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" fill="#4E5969">
+              from Block Attn-Res
+            </text>
+
+            <rect x="556" y="54" width="174" height="42" rx="4" fill="#E8F5EC" stroke="#137333" stroke-width="1.2" />
+            <text x="643" y="72" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="12" font-weight="700" fill="#137333">
+              Prev-pass message m
+            </text>
+            <text x="643" y="88" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" fill="#137333">
+              Attn-Res (Q, K, V, MLP)
+            </text>
+
+            <line x1="451" y1="96" x2="451" y2="118" stroke="#0E131A" stroke-width="1.4" marker-end="url(#ik-arr)" />
+            <line x1="643" y1="96" x2="643" y2="118" stroke="#137333" stroke-width="1.4" marker-end="url(#ik-good)" />
+
+            <rect x="368" y="120" width="362" height="72" rx="5" fill="#E8F5EC" stroke="#137333" stroke-width="1.5" />
+            <text x="380" y="140" font-family="Inclusive Sans, sans-serif" font-size="12.5" font-weight="700" fill="#137333">
+              Rank-64 gated cross-pass controller (FP32 merge)
+            </text>
+            <text x="380" y="159" font-family="DM Mono, monospace" font-size="11" fill="#0E131A">
+              h = W_down · [rms(x), rms(m)]
+            </text>
+            <text x="380" y="177" font-family="DM Mono, monospace" font-size="11" fill="#137333">
+              out = (1 - tanh(W_f·h))·x + tanh(W_g·h)·m
+            </text>
+
+            <line x1="549" y1="192" x2="549" y2="214" stroke="#0E131A" stroke-width="1.4" marker-end="url(#ik-arr)" />
+
+            <rect x="368" y="216" width="362" height="86" rx="5" fill="#EBF2FC" stroke="#174EA6" stroke-width="1.4" />
+            <text x="380" y="236" font-family="Inclusive Sans, sans-serif" font-size="13" font-weight="700" fill="#174EA6">
+              Hybrid relative-bias attention + short conv
+            </text>
+            <text x="380" y="255" font-family="DM Mono, monospace" font-size="11" fill="#0E131A">
+              24 Q heads · 8 KV heads · learned sink and output gate
+            </text>
+            <text x="380" y="273" font-family="Inclusive Sans, sans-serif" font-size="11.5" fill="#174EA6">
+              5/6 layers: 1,024-tok sliding window · 1/6: full attn
+            </text>
+            <text x="380" y="291" font-family="DM Mono, monospace" font-size="11" fill="#4E5969">
+              Writes isolated KV[layer, pass] and conv cache
+            </text>
+
+            <line x1="549" y1="302" x2="549" y2="328" stroke="#0E131A" stroke-width="1.4" marker-end="url(#ik-arr)" />
+            <circle cx="549" cy="316" r="10" fill="#FFFFFF" stroke="#174EA6" stroke-width="1.4" />
+            <text x="549" y="320" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="14" font-weight="700" fill="#174EA6">
+              +
+            </text>
+
+            <rect x="368" y="330" width="362" height="82" rx="5" fill="#FEF4E6" stroke="#9A5B13" stroke-width="1.4" />
+            <text x="380" y="350" font-family="Inclusive Sans, sans-serif" font-size="13" font-weight="700" fill="#9A5B13">
+              Sparse MoE feed-forward (native NVFP4)
+            </text>
+            <text x="380" y="369" font-family="DM Mono, monospace" font-size="11" fill="#0E131A">
+              Router -&gt; Top-8 of 128 SwiGLU experts (d_ff = 1,152)
+            </text>
+            <text x="380" y="388" font-family="Inclusive Sans, sans-serif" font-size="11.5" fill="#9A5B13">
+              Same expert weights reused across all three passes
+            </text>
+            <text x="380" y="403" font-family="DM Mono, monospace" font-size="11" fill="#4E5969">
+              +1.0B effective active params per extra pass
+            </text>
+
+            <line x1="549" y1="412" x2="549" y2="430" stroke="#0E131A" stroke-width="1.4" marker-end="url(#ik-arr)" />
+            <rect x="368" y="432" width="362" height="28" rx="4" fill="#F2F4F7" stroke="#4E5969" stroke-width="1.1" />
+            <text x="549" y="450" text-anchor="middle" font-family="DM Mono, monospace" font-size="11" font-weight="500" fill="#0E131A">
+              Update Block Attention-Residual -&gt; next layer or pass
+            </text>
+
+            <text x="380" y="496" text-anchor="middle" font-family="DM Mono, monospace" font-size="11.5" fill="#0E131A">
+              Per token: 48 layer visits · 48 KV and conv caches · 26.4B stored / 5.4B effective active
+            </text>
+          </svg>
+          <figcaption>
+            Every parameter count, block split, and gating equation comes from Thinking Machines
+            Lab's model card and vLLM's Day-0 engineering post (Nov 20, 2026).
+          </figcaption>
+        </figure>
+
+        <h2>Interactive 48-visit layer-sweep and Goodfire lens</h2>
+        <p>
+          Scrub or play through Inkling 2 Mini's 24-to-48 sweep alongside Dense (Qwen3.8-27B),
+          Sparse MoE (Qwen3.6-35B-A3B), and the Part 1 Model A vs Model B race. Toggle the{' '}
+          <strong>Goodfire d_2027 lens</strong> to inspect how the final Block 3 layer (0-indexed{' '}
+          <code>L17</code>, Goodfire <code>L18</code>) coordinates cross-loop routing.
+        </p>
+
+        <div class="ls-wide">
+          <Part2ArchitectureStepper client:visible />
+        </div>
+
+        <h3>Fixed-pass production versus variable-loop research checkpoints</h3>
+        <p>
+          Keep the two checkpoints straight. On <code>thinkingmachines/Inkling-2-Mini</code>, loop
+          depth is <strong>hard-fixed at 3 passes</strong>, and vLLM rejects{' '}
+          <code>loop_num_passes</code> or <code>loop_share_cache</code> overrides. For
+          configurable test-time depth, use <code>thinkingmachines/TML-d24-varloop-research</code>{' '}
+          (explicitly marked non-production), which accepts{' '}
+          <code>text_config=&#123;"loop_num_passes": N&#125;</code> in <code>transformers</code> or{' '}
+          <code>--hf-overrides</code> in vLLM. Both checkpoints expose <code>reasoning_effort</code>{' '}
+          (<code>none=0.0</code> to <code>max=0.99</code>) in <code>apply_chat_template</code>,
+          though minimum effort does not completely disable internal reasoning.
+        </p>
+
+        <h2>How Inkling 2 Mini learned to use the loop</h2>
+        <p>
+          Thinking Machines Lab documents four training stages across pretraining, midtraining
+          pruning, supervised fine-tuning, and reinforcement learning:
+        </p>
+        <ul>
+          <li>
+            <strong>Stage 1 (Native NVFP4 pretraining with zero-initialized gates):</strong> Trained
+            natively in 4-bit NVFP4 (L0 to L19 experts) and 8-bit MXFP8 (L20 to L23 experts) on
+            NVIDIA GB300 hardware, avoiding post-training quantization loss. The rank-64 cross-pass
+            gate starts initialized to block the cross-pass message completely, letting early
+            training behave like a standard stack before gradually opening the loop channel.
+          </li>
+          <li>
+            <strong>Stage 2 (Midtraining pruning and 1T healing):</strong> Started with 8-of-384
+            MoE experts, pruned two-thirds down to the 128 most-used experts per layer, and healed
+            on <strong>1 trillion distilled tokens</strong> from a larger internal Inkling teacher.
+          </li>
+          <li>
+            <strong>Stage 3 (SFT plus 2.2T-token agentic RL):</strong> Supervised fine-tuning on a
+            mix similar to Inkling 2 Small followed by 2.2 trillion tokens of reinforcement learning
+            over 2,000 steps.
+          </li>
+          <li>
+            <strong>Stage 4 (On-policy alignment distillation):</strong> Safety, refusal
+            calibration, and chain-of-thought monitorability checks across text and image inputs.
+          </li>
+        </ul>
+
+        <h3>What evaluations prove and where attribution stays open</h3>
+        <p>
+          On the official model card and{' '}
+          <a
+            href="https://artificialanalysis.ai/articles/inkling-2-mini"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Artificial Analysis evaluation
+          </a>
+          , Inkling 2 Mini ties dense Qwen3.8-27B on the Artificial Analysis Intelligence Index v5.0
+          (<strong>20.1 vs 20.1</strong>) with ~5x fewer effective active parameters, while leading
+          sub-100B open models on DeepSWE v1.1 (<strong>48.2%</strong> vs 42.2%), SWEBench Pro v2
+          Hard (<strong>77.9%</strong> vs 73.8%), OmniDocBench v1.6 (<strong>92.8%</strong> vs
+          91.5%), BrowseComp (<strong>79.0%</strong> vs 61.6%), LongBench v2 (<strong>66.9%</strong>{' '}
+          vs 52.3%), and GraphWalks BFS 256K (<strong>69.7%</strong> vs 50.4%). On Stanford's{' '}
+          <em>Intelligence per Watt</em> benchmark on DGX Spark, it scored <strong>0.703</strong>{' '}
+          versus 0.430 for Qwen3.6-35B-A3B and 0.036 for Qwen3.5-27B.
+        </p>
+        <p>
+          Controlled ablations on <code>TML-d24-varloop-research</code> confirm that{' '}
+          <strong>looping specifically drives serial reasoning and long-context retrieval</strong>:
+          moving from 1 to 3 to 5 passes lifted Think Fast no-CoT time horizon from{' '}
+          <strong>16s to 37s to 42s</strong>, MRCR v2 (256K to 512K) from{' '}
+          <strong>27.2% to 89.2% to 92.1%</strong>, and DeepSWE v1.1 from{' '}
+          <strong>0.7% to 47.4% to 48.2%</strong>. By contrast, memorized fact recall stays flat:
+          SimpleQA Verified hovers at 6.3% to 7.3% across 1 to 5 passes, and AA-Omniscience
+          non-hallucination (63.4%) trails dense Qwen3.8-27B (71.4%). Because intermediate
+          post-healing and post-SFT checkpoints were not released, you cannot cleanly separate how
+          much of the final coding lead comes from looping versus the 1T healing and 2.2T RL budget.
+        </p>
+
+        <h2>Running first inference on Databricks AI Runtime (AIR)</h2>
+        <p>
+          <a
+            href="https://docs.databricks.com/aws/en/machine-learning/ai-runtime/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Databricks AI Runtime (AIR)
+          </a>{' '}
+          provisions serverless GPU notebooks (<code>1x A10</code>, <code>1x H100</code>,{' '}
+          <code>8x H100</code>, <code>8x B300</code>). Because Inkling 2 Mini is a ~20 GB mixed
+          NVFP4/MXFP8 checkpoint with 48 KV caches (32 GB+ VRAM recommended) requiring Day-0{' '}
+          <code>inkling2_loop</code> support, select <strong>1x H100 (80 GB)</strong> and the
+          minimal <strong><code>Standard v6</code></strong> environment (
+          <a
+            href="https://docs.databricks.com/aws/en/machine-learning/ai-runtime/develop-workloads/environment"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            AIR environment docs
+          </a>
+          ) rather than <code>AI v6</code> so you pin the exact <code>transformers</code> version.
+        </p>
+
+        <div class="ls-caveat">
+          <p>
+            <strong>Verification label (untested reference code):</strong> The notebook cells and
+            deployment script below were synthesized from verified November 2026 Hugging Face, vLLM,
+            and Databricks AIR documentation and were not executed in a live workspace. Target
+            config: AIR <code>Standard v6</code>, <code>1x H100 (80 GB)</code>, native NVFP4/MXFP8
+            plus BF16.
+          </p>
+        </div>
+
+        <div class="ls-code-wrap">
+          <div class="ls-code-head">
+            <span>AIR Notebook Cell 1: Dependencies</span>
+            <button type="button" class="ls-copy-btn" data-copy={airCell1}>
+              Copy snippet
+            </button>
+          </div>
+          <pre><code>{airCell1}</code></pre>
+        </div>
+
+        <div class="ls-code-wrap">
+          <div class="ls-code-head">
+            <span>AIR Notebook Cell 2: Smoke test and timed extraction</span>
+            <button type="button" class="ls-copy-btn" data-copy={airCell2}>
+              Copy snippet
+            </button>
+          </div>
+          <pre><code>{airCell2}</code></pre>
+        </div>
+
+        <h2>Deploying with Databricks Custom LLM Serving</h2>
+        <p>
+          <a
+            href="https://docs.databricks.com/aws/en/machine-learning/model-serving/serve-custom-llms"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Databricks Custom LLM Serving
+          </a>{' '}
+          (Public Preview; US regions on AWS and Azure) turns any model vLLM runs into a managed
+          OpenAI-compatible <code>llm/v1/chat</code> endpoint, provided it fits on a single GPU (~80
+          GB VRAM) and is logged from an AIR notebook with <code>mlflow&gt;=3.12</code> and{' '}
+          <code>databricks-sdk&gt;=0.102.0</code>.
+        </p>
+
+        <h3>Three-step AIR-to-Serving checklist</h3>
+        <ol>
+          <li>
+            <strong>Pin GPU and vLLM wheel:</strong> Use <code>GPU_XLARGE</code> (1x H100 80 GB).
+            A10G (24 GB) cannot hold ~20 GB weights plus 48 KV caches; L40S (48 GB) is Ada rather
+            than Hopper/Blackwell and outside vLLM's Day-0 verified matrix. On H100, vLLM's{' '}
+            <a
+              href="https://recipes.vllm.ai/thinkingmachines/Inkling-2-Mini"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              official recipe
+            </a>{' '}
+            caps context at <code>262,144</code> tokens and requires vLLM{' '}
+            <code>0.35.0+nightly</code> until stable wheels ship.
+          </li>
+          <li>
+            <strong>Verify locally inside AIR first:</strong> Download Hugging Face weights to{' '}
+            <code>/tmp/inkling-2-mini</code> (never <code>/Workspace</code>), launch vLLM on local
+            port <code>3000</code> (AIR blocks ports outside <code>3000-3999</code>), and confirm
+            JSON schema validity and token verbosity before packaging.
+          </li>
+          <li>
+            <strong>Register with env_pack and deploy without scale-to-zero:</strong> Switch the
+            MLflow entrypoint to <code>--port 8080</code>, register via{' '}
+            <code>env_pack="databricks_model_serving"</code>, and set{' '}
+            <code>scale_to_zero_enabled=False</code> (required on <code>GPU_XLARGE</code> on AWS{' '}
+            <code>us-west-2</code>).
+          </li>
+        </ol>
+
+        <div class="ls-code-wrap">
+          <div class="ls-code-head">
+            <span>AIR to Unity Catalog and Custom LLM Serving (Python)</span>
+            <button type="button" class="ls-copy-btn" data-copy={deployScript}>
+              Copy script
+            </button>
+          </div>
+          <pre><code>{deployScript}</code></pre>
+        </div>
+
+        <p>
+          <strong>Fallback paths when blocked by region or wheel constraints:</strong> For offline
+          Lakehouse batch extraction, run the official <code>vllm/vllm-openai:inkling-2-mini</code>{' '}
+          container directly inside <strong>AIR custom containers plus Ray Data</strong> (which also
+          eliminates idle H100 billing). For low-volume real-time pilots, route Thinking Machines'
+          API ($0.15/1M input, $0.50/1M output per Artificial Analysis) behind{' '}
+          <strong>Databricks Unity Gateway External Models</strong> until stable vLLM wheels land in{' '}
+          <code>AI v6</code>.
+        </p>
+
+        <div class="ls-full-band">
+          <div class="ls-band-inner">
+            <h2>Which enterprise workloads actually cost less to serve?</h2>
+            <p>
+              Published{' '}
+              <a
+                href="https://www.databricks.com/product/pricing/model-serving"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Databricks GPU Serving list pricing
+              </a>{' '}
+              (AWS, $0.070/DBU including cloud instance cost) sets the hardware floor:{' '}
+              <strong>1x A10G (<code>GPU_MEDIUM</code>) = 20 DBU/hr ($1.40/hr)</strong> and{' '}
+              <strong>1x H100 (<code>GPU_XLARGE</code>) = 100 DBU/hr ($7.00/hr)</strong>. Because
+              H100 has no scale-to-zero and costs 5x an A10G, Inkling 2 Mini only cuts cost when it
+              replaces a heavier model that already needs an H100.
+            </p>
+            <p>
+              All H100 throughput numbers below are <strong>labeled engineering estimates</strong>{' '}
+              scaled conservatively from vLLM's measured GB200 numbers (~4,400 out tok/s with
+              DSpark) and active-parameter ratios, since H100 lacks native Blackwell FP4 tensor
+              cores. Every cost uses:{' '}
+              <code>(Hourly GPU * 1,000 / Effective req/hr) * (1 + Retry%) + (Fallback% * 1,000 * $Fallback)</code>.
+            </p>
+
+            <div class="ls-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Workload and SLA</th>
+                    <th>Tokens (in / out)</th>
+                    <th>Baseline model and GPU</th>
+                    <th>Baseline $/1k</th>
+                    <th>Inkling 2 Mini $/1k</th>
+                    <th>Verdict and key risk</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Ticket routing (&gt;=97% acc, p95 &lt;=1.5s)</td>
+                    <td>500 / 150</td>
+                    <td>Qwen3.5-4B · 1x A10G ($1.40/hr), 30% util</td>
+                    <td>$1.03</td>
+                    <td class="ls-lose">$1.43</td>
+                    <td>Baseline wins (+39% on Inkling). A10G is 5x cheaper per hour than H100.</td>
+                  </tr>
+                  <tr>
+                    <td>Messy PDF / invoice extraction (&gt;=95% F1, p95 &lt;=4.0s)</td>
+                    <td>2,500 / 400</td>
+                    <td>Qwen3.8-27B · 1x H100 ($7.00/hr), 40% util</td>
+                    <td>$8.67</td>
+                    <td class="ls-win">$3.21 to $4.37</td>
+                    <td>
+                      Inkling wins (-50% to -63%) on the same H100; upper bound reflects +38% CoT
+                      verbosity.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>Short doc-grounded Q&amp;A (&gt;=92% faithful, p95 &lt;=3.5s)</td>
+                    <td>8,000 / 300</td>
+                    <td>Qwen3.8-27B · 1x H100 ($7.00/hr), 35% util</td>
+                    <td>$9.60</td>
+                    <td class="ls-win">$4.57*</td>
+                    <td>
+                      Conditional win (6% retry, 8% fallback); monitor faithfulness closely against
+                      hallucination.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Interactive Databricks serving cost and break-even explorer</h3>
+            <p>
+              Stress-test the estimates below against your own workspace assumptions. Adjust
+              endpoint utilization, Inkling output-token verbosity, aggregate H100 throughput, and
+              fallback rate to watch the cost per 1,000 qualifying results update live.
+            </p>
+
+            <DatabricksCostExplorer client:visible />
+          </div>
+        </div>
+
+        <h3>The same-GPU break-even inequality to verify in your pilot</h3>
+        <p>
+          Because both Inkling 2 Mini and a dense 27B baseline run on the same $7.00/hr H100
+          endpoint, you do not have to trust estimates. Under equal fallback rates, Inkling 2 Mini
+          beats your current H100 model whenever:
+        </p>
+        <div class="ls-prompt-strip">
+          (Inkling tok/s / Baseline tok/s) &gt; (Inkling out tokens / Baseline out tokens) * ((1 +
+          Inkling retry%) / (1 + Baseline retry%))
+        </div>
+        <p>
+          If Inkling 2 Mini emits 35% more reasoning tokens than your baseline, it must sustain at
+          least 1.35x higher output throughput at production concurrency (plus cover any extra
+          fallback calls) just to break even.
+        </p>
+
+        <blockquote>
+          <p>
+            Reusing layers lowers your Databricks bill when it replaces a heavier H100 model, never
+            when it pulls a $1.40/hr A10G workload up onto a $7.00/hr H100.
+          </p>
+        </blockquote>
+
+        <h2>Enterprise use-case matrix: Inkling 2 Mini and Small versus Qwen</h2>
+        <p>
+          Separate Thinking Machines' two Apache 2.0 checkpoints cleanly:{' '}
+          <strong>Inkling 2 Mini</strong> (26.4B total / 5.4B effective active, looped, fits on 1x
+          80 GB H100 in Custom LLM Serving) versus its non-looped sibling{' '}
+          <a
+            href="https://vllm.ai/blog/2026-11-12-inkling2-small"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Inkling 2 Small
+          </a>{' '}
+          (594B total / 17B active, 48 physical layers, AA Index 31, which exceeds single-GPU Custom
+          LLM Serving and belongs on multi-GPU AIR or External APIs).
+        </p>
+
+        <div class="ls-table-wrap ls-wide">
+          <table>
+            <thead>
+              <tr>
+                <th>Enterprise workload</th>
+                <th>Recommended Inkling tier</th>
+                <th>Qwen baseline</th>
+                <th>Databricks serving path</th>
+                <th>Expected winner and eval test</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Messy PDF and invoice extraction</td>
+                <td>Inkling 2 Mini (looped, 23-layer ViT)</td>
+                <td>Qwen3.8-27B / Qwen3.6-35B-A3B</td>
+                <td>Custom LLM Serving <code>GPU_XLARGE</code> (1x H100)</td>
+                <td>
+                  <span class="ls-win">Inkling 2 Mini</span> · JSON schema + field F1 &gt;=95%
+                </td>
+              </tr>
+              <tr>
+                <td>Agentic code triage and patching</td>
+                <td>Inkling 2 Mini (1x H100) or Small (large monorepos)</td>
+                <td>Qwen3.8-27B</td>
+                <td>Mini: 1x H100 Custom Serving · Small: 8x H100 AIR</td>
+                <td>
+                  <span class="ls-win">Inkling 2 Mini / Small</span> · unit-test pass &gt;=75%
+                </td>
+              </tr>
+              <tr>
+                <td>Long-context multi-hop policy Q&amp;A</td>
+                <td>Inkling 2 Mini (&lt;=262K ctx on H100)</td>
+                <td>Qwen3.8-27B (256K DeltaNet)</td>
+                <td>Custom LLM Serving <code>GPU_XLARGE</code> (1x H100)</td>
+                <td>Conditional · grounded &gt;=92% plus unanswerable trap</td>
+              </tr>
+              <tr>
+                <td>High-stakes finance and multi-tool ops</td>
+                <td>Inkling 2 Small (594B / 17B active)</td>
+                <td>Qwen3.8-27B or Frontier External</td>
+                <td>Unity Gateway API or multi-GPU AIR batch</td>
+                <td>
+                  <span class="ls-win">Inkling 2 Small</span> (closes Mini's AutomationBench gap)
+                </td>
+              </tr>
+              <tr>
+                <td>Support ticket routing (control)</td>
+                <td>None (over-provisioned on H100)</td>
+                <td>Qwen3.5-4B (1x A10G, $1.40/hr)</td>
+                <td>Baseline <code>GPU_MEDIUM</code> (1x A10G)</td>
+                <td>
+                  <span class="ls-lose">Qwen3.5-4B wins</span> · proves A10G cost floor
+                </td>
+              </tr>
+              <tr>
+                <td>Batch Lakehouse doc enrichment</td>
+                <td>Inkling 2 Mini (1x H100/worker)</td>
+                <td>Qwen3.6-35B-A3B (MoE)</td>
+                <td>AIR Custom Docker + Ray Data</td>
+                <td>
+                  <span class="ls-win">Inkling 2 Mini</span> (removes idle H100 tax)
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Four deterministic evaluation scenarios for your Databricks shadow pilot</h3>
+        <p>
+          Before promoting any endpoint, run a four-suite deterministic evaluation harness logged to
+          MLflow across both candidates:
+        </p>
+        <ol>
+          <li>
+            <strong>Messy invoice extraction:</strong> noisy OCR line items, multi-currency totals,
+            and partial tax tables graded on strict JSON validity and exact field-level F1.
+          </li>
+          <li>
+            <strong>Agentic code triage:</strong> real stack traces and multi-file diffs graded on
+            root-cause identification and deterministic unit-test pass rate.
+          </li>
+          <li>
+            <strong>Long-context policy Q&amp;A:</strong> multi-hop clauses paired with
+            intentionally unanswerable trap questions to catch hallucination early.
+          </li>
+          <li>
+            <strong>Ticket routing control:</strong> short high-volume classification comparing
+            1x H100 Inkling 2 Mini against 1x A10G Qwen3.5-4B to verify the hardware cost floor.
+          </li>
+        </ol>
+
+        <h2>Recommendation: what to pilot first and how to gate rollout</h2>
+        <p>
+          <strong>Pilot first: complex structured extraction from messy PDFs and invoices.</strong>{' '}
+          It leans directly on Inkling 2 Mini's native 23-layer ViT vision, 92.8% OmniDocBench v1.6
+          accuracy, and strong tool agency while competing against dense 27B baselines already
+          pinned to an H100.
+        </p>
+        <ul>
+          <li>
+            <strong>Measure in a two-week shadow pilot:</strong> sustained H100 output tok/s and p95
+            latency at real concurrency with <code>reasoning_effort="low"</code>; mean output tokens
+            per valid JSON payload (capping repetitive loops with <code>max_tokens</code>);
+            field-level F1 across 500 production documents; and fallback rate to your current model.
+          </li>
+          <li>
+            <strong>Rollout gate:</strong> promote Inkling 2 Mini to production traffic only if it
+            clears <strong>&gt;= 95% field-level F1</strong>, <strong>p95 latency &lt;= 4.0s</strong>,{' '}
+            <strong>fallback rate &lt;= 5%</strong>, and a measured{' '}
+            <strong>&gt;= 35% drop in cost per 1,000 qualifying extractions</strong> at realistic
+            off-peak utilization.
+          </li>
+        </ul>
+
+        <div class="ls-series-footer">
+          <a href="/blog/looped-transformers-part-1/">← Previous: Part 1, Architecture breakdown</a>
+          <a href="/#writing-title">Back to all writing →</a>
+        </div>
+
+        <h2>Sources</h2>
+        <ol class="ls-sources">
+          <li>
+            Thinking Machines Lab (Nov 20, 2026).{' '}
+            <a
+              href="https://thinkingmachines.ai/model-card/inkling-2-mini/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Inkling 2 Mini Model Card
+            </a>{' '}
+            and{' '}
+            <a
+              href="https://thinkingmachines.ai/news/inkling-2-mini/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Introducing Inkling 2 Mini
+            </a>
+            .
+          </li>
+          <li>
+            Hugging Face (Nov 20, 2026).{' '}
+            <a
+              href="https://huggingface.co/thinkingmachines/Inkling-2-Mini"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              thinkingmachines/Inkling-2-Mini
+            </a>{' '}
+            and{' '}
+            <a
+              href="https://huggingface.co/thinkingmachines/TML-d24-varloop-research"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              TML-d24-varloop-research
+            </a>
+            .
+          </li>
+          <li>
+            Hugging Face Blog (Nov 20, 2026).{' '}
+            <a href="https://huggingface.co/blog/inkling2mini" target="_blank" rel="noopener noreferrer">
+              Welcome Inkling 2 Mini, Cutting-edge Performance for your Local Setup
+            </a>
+            .
+          </li>
+          <li>
+            vLLM Blog (Nov 20, 2026).{' '}
+            <a
+              href="https://vllm.ai/blog/2026-11-20-inkling2-mini"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Inkling 2 Mini on vLLM: Day-0 Support for a Looped Model
+            </a>{' '}
+            and{' '}
+            <a
+              href="https://recipes.vllm.ai/thinkingmachines/Inkling-2-Mini"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Official vLLM Recipe
+            </a>
+            .
+          </li>
+          <li>
+            Artificial Analysis (Nov 20, 2026).{' '}
+            <a
+              href="https://artificialanalysis.ai/articles/inkling-2-mini"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Thinking Machines has released Inkling 2 Mini, an open weights looped transformer
+            </a>
+            .
+          </li>
+          <li>
+            Databricks Documentation (Nov 2026).{' '}
+            <a
+              href="https://docs.databricks.com/aws/en/machine-learning/ai-runtime/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              AI Runtime (AIR)
+            </a>
+            ,{' '}
+            <a
+              href="https://docs.databricks.com/aws/en/machine-learning/ai-runtime/develop-workloads/environment"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              AIR Environments
+            </a>
+            , and{' '}
+            <a
+              href="https://docs.databricks.com/aws/en/machine-learning/model-serving/serve-custom-llms"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Serve custom LLMs with Custom Model Serving
+            </a>
+            .
+          </li>
+          <li>
+            Databricks Pricing.{' '}
+            <a
+              href="https://www.databricks.com/product/pricing/model-serving"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Databricks Model Serving Pricing (GPU Serving DBU Rates)
+            </a>
+            .
+          </li>
+          <li>
+            Lee, A., Krishnamurthy, K., Merullo, J., Balsam, D., &amp; Lubana, E. S. (Nov 20, 2026).{' '}
+            <a
+              href="https://www.goodfire.com/research/interpreting-inkling-2-mini/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Interpreting Inkling 2 Mini
+            </a>
+            . Goodfire.
+          </li>
+          <li>
+            vLLM Blog (Nov 12, 2026).{' '}
+            <a
+              href="https://vllm.ai/blog/2026-11-12-inkling2-small"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Inkling 2 Small on vLLM: Day-0 Support
+            </a>
+            .
+          </li>
+          <li>
+            Qwen Team (2026).{' '}
+            <a href="https://huggingface.co/Qwen/Qwen3.8-27B" target="_blank" rel="noopener noreferrer">
+              Qwen/Qwen3.8-27B
+            </a>{' '}
+            and{' '}
+            <a
+              href="https://huggingface.co/Qwen/Qwen3.6-35B-A3B"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Qwen/Qwen3.6-35B-A3B
+            </a>
+            . Hugging Face.
+          </li>
+        </ol>
+      </main>
+
+      <footer class="ls-site-footer">
+        <span>© 2026 Praneeth Paikray · Personal writing. Views are my own.</span>
+        <nav aria-label="Elsewhere">
+          <a href="https://github.com/Praneeth16">GitHub</a>
+          <a href="https://www.linkedin.com/in/praneeth-paikray/">LinkedIn</a>
+          <a href="/rss.xml">RSS</a>
+        </nav>
+      </footer>
+    </div>
+
+    <script is:inline>
+      document.querySelectorAll('.ls-copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const text = btn.getAttribute('data-copy') || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            const prev = btn.textContent;
+            btn.textContent = 'Copied';
+            setTimeout(() => {
+              btn.textContent = prev;
+            }, 1600);
+          } catch {
+            btn.textContent = 'Select manually';
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

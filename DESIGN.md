@@ -6,12 +6,16 @@
 - Layout: single 700px measure, sticky header with a reading-progress line, interactive widgets break out to 960px.
 - Motion: none beyond hover and focus.
 
-## Homepage / StageShow
-- Karrik headings and Inclusive Sans body copy, self-hosted with their OFL licenses. Homepage styles stay scoped to `.home-stageshow`; essays keep their existing layout and typography.
-- A 1280px editorial layout on pale paper with olive and forest-green accents. Hero copy shares the first section with an illustrated agent evaluation, followed by a featured visual story, filterable essay index and a short author introduction.
-- StageShow's form-error gold supplies the workbench structure. The scene is explicitly sample data, plays on request, and holds the result. Replay is an explicit reset; Show result stops motion. Reduced motion and pre-hydration show the complete result.
-- The narrow workbench is a separate 358px composition without the sidebar. CSS also keeps the server-rendered poster readable before hydration.
-- Vercel UI SDK's Segmented Control handles the writing filters, including keyboard navigation and accessible selection. All five essays remain in the server-rendered HTML.
+## Homepage / Architectural Alabaster & Signal Cobalt (gemini-frontend-design)
+- Palette moves beyond beige to crisp gallery alabaster (`#FAFBFC`), cool architectural mist (`#F2F4F7`), hairline rules (`#D8DFEA`), deep carbon ink (`#0E131A`), muted slate (`#4E5969`, WCAG AA compliant), and Signal Cobalt (`#174EA6`).
+- Strictly 2 self-hosted font families (`Karrik` display + `Inclusive Sans` body with `tabular-nums`, zero monospace) and a strict 3-size body scale below the H1 (`--t-heading`, `--t-body`, `--t-sm`, all `>= 14px`).
+- Opens directly into live editorial content with a full-width masthead and the featured two-part Looped Transformers series band (zero 50/50 split hero, zero eyebrows/kickers, zero decorative numbering or category chips).
+- Vercel UI SDK's Segmented Control handles the writing filters in `WritingIndex.tsx`, including keyboard navigation and accessible selection.
+
+## Looped Transformers two-part series (`blog/looped-transformers-part-1` & `blog/looped-transformers-part-2`)
+- Shared `src/styles/looped-series.css` using strictly 2 self-hosted font families (`Inclusive Sans` across weights 300-700 + `DM Mono` for code/formulas) and a strict 3-size body scale (`--ls-h`, `--ls-body`, `--ls-sm`).
+- Interactive React components in `src/components/looped/`: `Part1EvolutionStepper` (4-mode Transformer evolution stepper), `Part2ArchitectureStepper` (24-to-48 Inkling 2 Mini sweep + Goodfire `d_2027` lens + Dense/MoE/Race modes), and `DatabricksCostExplorer` (live H100 vs A10G serving cost and break-even calculator).
+- Controls use connected `SegmentedControl` switches, a single Play/Pause action, and native range scrubbers (zero button walls, zero decorative pills/badges, honoring `prefers-reduced-motion`).
 
 ## Visual story surface (`blog/how-llms-are-built`)
 - Karrik and Inclusive Sans, with KevinSans lettering inside the existing drawings. Paper, olive, and green connect the article to the homepage. Red identifies the failure experiments.
