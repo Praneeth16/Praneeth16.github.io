@@ -6,16 +6,11 @@
 - Layout: single 700px measure, sticky header with a reading-progress line, interactive widgets break out to 960px.
 - Motion: none beyond hover and focus.
 
-## Homepage / Architectural Alabaster & Signal Cobalt (gemini-frontend-design)
-- Palette moves beyond beige to crisp gallery alabaster (`#FAFBFC`), cool architectural mist (`#F2F4F7`), hairline rules (`#D8DFEA`), deep carbon ink (`#0E131A`), muted slate (`#4E5969`, WCAG AA compliant), and Signal Cobalt (`#174EA6`).
-- Strictly 2 self-hosted font families (`Karrik` display + `Inclusive Sans` body with `tabular-nums`, zero monospace) and a strict 3-size body scale below the H1 (`--t-heading`, `--t-body`, `--t-sm`, all `>= 14px`).
-- Opens directly into live editorial content with a full-width masthead and the featured two-part Looped Transformers series band (zero 50/50 split hero, zero eyebrows/kickers, zero decorative numbering or category chips).
-- Vercel UI SDK's Segmented Control handles the writing filters in `WritingIndex.tsx`, including keyboard navigation and accessible selection.
-
-## Looped Transformers two-part series (`blog/looped-transformers-part-1` & `blog/looped-transformers-part-2`)
-- Shared `src/styles/looped-series.css` using strictly 2 self-hosted font families (`Inclusive Sans` across weights 300-700 + `DM Mono` for code/formulas) and a strict 3-size body scale (`--ls-h`, `--ls-body`, `--ls-sm`).
-- Interactive React components in `src/components/looped/`: `Part1EvolutionStepper` (4-mode Transformer evolution stepper), `Part2ArchitectureStepper` (24-to-48 Inkling 2 Mini sweep + Goodfire `d_2027` lens + Dense/MoE/Race modes), and `DatabricksCostExplorer` (live H100 vs A10G serving cost and break-even calculator).
-- Controls use connected `SegmentedControl` switches, a single Play/Pause action, and native range scrubbers (zero button walls, zero decorative pills/badges, honoring `prefers-reduced-motion`).
+## Homepage & Looped Transformers Illustrated Monograph System
+- Custom ink-and-watercolor monograph illustrations live in `public/art/` (`home-hero.jpg`, `part1-hero.jpg`, `part1-plate-loop.jpg`, `part1-plate-night.jpg`, `part2-hero.jpg`, `part2-plate-night.jpg`).
+- Strictly 2 self-hosted prose/UI font families (`Spectral` for display headlines and monograph prose + `Inclusive Sans` with `tabular-nums` for navigation, ruled parameter tables, and controls; `DM Mono` reserved strictly for code snippets).
+- Full-bleed illustrated heroes bleeding to `y = 0` behind a borderless fixed header that transitions to frosted alabaster on scroll and adapts to deep midnight marine (`#101923`) over nocturnal specimen bands, with a live right-aligned section readout.
+- Interactive React components: `HomeSeriesTransect` (home featured switcher), `WritingIndex` (`@ui-sdk/react` Segmented Control filter + depth block indicators), `InteractiveLoopPlate` (bottom-to-top animated dot-grid Loop Transformer with tap-to-inspect details), `Part1EvolutionStepper`, `Part2ArchitectureStepper`, and `DatabricksCostExplorer`.
 
 ## Visual story surface (`blog/how-llms-are-built`)
 - Karrik and Inclusive Sans, with KevinSans lettering inside the existing drawings. Paper, olive, and green connect the article to the homepage. Red identifies the failure experiments.

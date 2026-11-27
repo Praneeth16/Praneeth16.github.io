@@ -9,6 +9,7 @@ type Essay = {
   href: string;
   date: string;
   meta: string;
+  depth?: number;
 };
 
 export default function WritingIndex({ essays }: { essays: Essay[] }) {
@@ -36,25 +37,36 @@ export default function WritingIndex({ essays }: { essays: Essay[] }) {
           <SegmentedControlItem value="studies">Experiments</SegmentedControlItem>
         </SegmentedControl>
         <span aria-live="polite" className="hs-count">
-          {shown.length} pieces
+          Showing {shown.length} field notes
         </span>
       </div>
+
+      <div className="hs-table-head" aria-hidden="true">
+        <span>Essay and scope</span>
+        <span>Format</span>
+        <span>Published</span>
+        <span>Depth</span>
+      </div>
+
       <div className="hs-essays">
-        {shown.map((post) => (
-          <a key={post.href} className="hs-essay" href={post.href}>
-            <div className="hs-essay-main">
-              <h3>{post.title}</h3>
-              <p>{post.summary}</p>
-            </div>
-            <div className="hs-essay-meta">
-              <time>{post.date}</time>
-              <span>{post.meta}</span>
-            </div>
-            <span className="hs-essay-arrow" aria-hidden="true">
-              ↗
-            </span>
-          </a>
-        ))}
+        {shown.map((post) => {
+          const filled = post.depth ?? 3;
+          return (
+            <a key={post.href} className="hs-essay" href={post.href}>
+              <div className="hs-essay-main">
+                <h3>{post.title}</h3>
+                <p>{post.summary}</p>
+              </div>
+              <span className="hs-essay-kind">{post.meta}</span>
+              <time className="hs-essay-date">{post.date}</time>
+              <span className="hs-depth-cells" aria-hidden="true">
+                {[1, 2, 3, 4].map((slot) => (
+                  <i key={slot} className={slot <= filled ? 'is-on' : undefined} />
+                ))}
+              </span>
+            </a>
+          );
+        })}
       </div>
     </>
   );

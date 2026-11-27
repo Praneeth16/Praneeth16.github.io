@@ -1,7 +1,8 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
 import WritingIndex from '../components/home/WritingIndex';
 import AgentWorkbench from '../components/home/AgentWorkbench';
+import HomeSeriesTransect from '../components/home/HomeSeriesTransect';
+import '../styles/global.css';
 import '../styles/home-type.css';
 import '../styles/homepage.css';
 
@@ -10,252 +11,313 @@ const essays = [
     type: 'Visual story',
     title: 'Looped Transformers, Part 1: Reusing weights without skipping the work',
     summary:
-      'How Transformers moved from fixed layer stacks to looped Mixture-of-Experts cores, what changes across passes, and why stored parameters never predict serving cost.',
+      'From Vaswani 2017 and ALBERT to looped MoE cores, Goodfire d_2027 interpretability, and why stored parameters never predict serving cost.',
     href: '/blog/looped-transformers-part-1/',
     date: '27 Nov 2026',
-    meta: 'Part 1 of 2, interactive',
+    meta: 'Part 1 of 2',
+    depth: 4,
   },
   {
     type: 'Benchmark',
     title: 'Looped Transformers, Part 2: Running Inkling 2 Mini on Databricks AI Runtime',
     summary:
-      'Tracing the 24-physical to 48-logical layer pass, deploying on Databricks Custom LLM Serving, and modeling break-even serving economics across four enterprise workloads.',
+      'Tracing the 24-to-48 layer sweep, Custom LLM Serving deployment on H100, and live break-even economics across four enterprise workloads.',
     href: '/blog/looped-transformers-part-2/',
     date: '27 Nov 2026',
-    meta: 'Part 2 of 2, interactive',
+    meta: 'Part 2 of 2',
+    depth: 4,
   },
   {
     type: 'Interactive study',
     title: 'Can One Model Fix Another by Editing Its Weights?',
     summary:
-      'A 7-line script took a small model from 7% to 61% on a math test. Twelve searches show how often that happens.',
+      'A 7-line script took a small model from 7% to 61% on MATH-500 without training. Twelve searches show how often it holds.',
     href: '/blog/gepa-edits-weights/',
     date: '14 Nov 2026',
-    meta: '5 interactive scenes',
+    meta: '5 scenes',
+    depth: 4,
   },
   {
     type: 'Visual story',
     title: 'Before the Answer',
     summary:
-      'How a language model is made. Sixteen scenes, from raw text to the first streamed token.',
+      'Sixteen animated scenes tracing how a language model is built from raw web text to its first streamed token.',
     href: '/blog/how-llms-are-built/',
     date: '02 Nov 2026',
     meta: '16 scenes',
+    depth: 4,
   },
   {
     type: 'Interactive essay',
     title: 'Databricks Is Databricks for Agents',
     summary:
-      'Context, execution, evaluation, and serving on one platform. Follow how the pieces connect.',
+      'Context, execution, evaluation, and model serving on one platform. Follow how the subsystems connect.',
     href: '/blog/databricks-for-agents/',
     date: '31 Oct 2026',
     meta: '15 min read',
+    depth: 3,
   },
   {
     type: 'Interactive essay',
     title: 'Reading Tastes, Ranking Titles',
     summary:
-      'Language models as recommenders, and what Netflix GenRec changes in candidate ranking.',
+      'Language models as recommenders and what Netflix GenRec changes in candidate generation.',
     href: '/blog/genrec/',
     date: '02 Oct 2026',
     meta: '12 min read',
+    depth: 3,
   },
   {
     type: 'Benchmark',
     title: 'WTF Is a System One Model?',
     summary:
-      'Fast intuition meets tabular data. Looking inside the model and the routing benchmark.',
+      'Fast intuition meets tabular inference. Looking inside the architecture and routing benchmark.',
     href: '/blog/wtf-is-a-system-one-model/',
     date: '26 Sep 2026',
-    meta: 'Models and routing',
+    meta: 'Benchmark',
+    depth: 3,
   },
   {
     type: 'Interactive study',
     title: 'Adapting Jev with GEPA',
     summary:
-      'Can a model learn your domain? An experiment in feedback, prompts, and deterministic evaluation.',
+      'Can a model learn your domain? An experiment in structured feedback, prompt search, and deterministic grading.',
     href: '/blog/adapting-jev-with-gepa/',
     date: '20 Sep 2026',
-    meta: 'Evaluation study',
+    meta: 'Evaluation',
+    depth: 3,
   },
 ];
 ---
 
-<BaseLayout
-  title="Praneeth Paikray | AI systems, taken apart and measured"
-  description="Architecture breakdowns, interactive visual essays, and Databricks benchmarks by Praneeth Paikray, AI Solutions Architect at Databricks."
->
-  <div class="home-stageshow">
-    <section class="hs-masthead hs-width" aria-labelledby="home-heading">
-      <h1 id="home-heading">AI systems, taken apart and measured.</h1>
-      <p>
-        Architecture breakdowns, interactive visual studies, and Databricks serving benchmarks by
-        Praneeth Paikray in Bengaluru.
-      </p>
-    </section>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Illustrated architecture monographs, interactive model dissections, and Databricks serving benchmarks by Praneeth Paikray in Bengaluru."
+    />
+    <meta name="theme-color" content="#eef2f6" />
+    <link rel="canonical" href="https://praneeth16.github.io/" />
+    <link rel="alternate" type="application/rss+xml" title="Praneeth Paikray" href="/rss.xml" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Praneeth Paikray | AI systems, taken apart and measured" />
+    <meta
+      property="og:description"
+      content="Illustrated architecture monographs, interactive model dissections, and Databricks serving benchmarks by Praneeth Paikray in Bengaluru."
+    />
+    <meta property="og:url" content="https://praneeth16.github.io/" />
+    <meta property="og:image" content="https://praneeth16.github.io/art/home-hero.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Praneeth Paikray | AI systems, taken apart and measured</title>
+  </head>
+  <body>
+    <div class="home-monograph" id="top">
+      <header class="hm-nav" id="hm-nav">
+        <div class="hm-nav-inner">
+          <a class="hm-brand" href="/">Praneeth Paikray</a>
+          <nav class="hm-links" aria-label="Primary navigation">
+            <a href="#series">Looped series</a>
+            <a href="#writing-title">Field index</a>
+            <a href="#lab">Workbench</a>
+            <a href="#colophon">About</a>
+          </nav>
+          <span class="hm-readout" id="hm-readout">Bengaluru · AI systems</span>
+        </div>
+      </header>
 
-    <section class="hs-lead-band" aria-labelledby="series-heading">
-      <div class="hs-width hs-lead-grid">
-        <div class="hs-lead-copy">
-          <h2 id="series-heading">
-            New two-part series: Looped Transformers from architecture to Databricks serving
-          </h2>
-          <p>
-            A complete engineering breakdown of depth-looped language models, from Vaswani 2017 and
-            ALBERT to Thinking Machines Lab's Inkling 2 Mini on Databricks AI Runtime and Custom LLM
-            Serving.
-          </p>
-          <div class="hs-lead-parts">
-            <a class="hs-lead-part" href="/blog/looped-transformers-part-1/">
-              <strong>Part 1: Architecture breakdown</strong>
-              <span>Hidden states, Sparse MoE, Goodfire interpretability, and interactive steppers.</span>
-            </a>
-            <a class="hs-lead-part" href="/blog/looped-transformers-part-2/">
-              <strong>Part 2: Databricks AIR field guide</strong>
-              <span>24 to 48 layer sweeps, Custom LLM Serving setup, and live H100 cost modeling.</span>
-            </a>
+      <main>
+        <section class="hm-hero" data-readout="Bengaluru · AI systems" aria-labelledby="home-heading">
+          <div class="hm-hero-inner">
+            <div class="hm-hero-copy">
+              <h1 id="home-heading">AI systems, taken apart and measured.</h1>
+              <p>
+                Illustrated architecture monographs, interactive model dissections, and Databricks
+                GPU benchmarks from Bengaluru.
+              </p>
+              <a class="hm-primary-btn" href="/blog/looped-transformers-part-1/">
+                Read the Looped Series
+              </a>
+            </div>
           </div>
-          <a class="hs-cta" href="/blog/looped-transformers-part-1/">
-            Start reading Part 1 <span aria-hidden="true">→</span>
-          </a>
-        </div>
+        </section>
 
-        <div class="hs-lead-visual" aria-hidden="true">
-          <svg viewBox="0 0 540 270" width="100%" role="presentation">
-            <defs>
-              <marker
-                id="home-arr"
-                viewBox="0 0 10 10"
-                refX="8"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#174EA6" />
-              </marker>
-              <marker
-                id="home-arr-ink"
-                viewBox="0 0 10 10"
-                refX="8"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0E131A" />
-              </marker>
-            </defs>
+        <section class="hm-band" data-readout="Overview · Databricks" aria-labelledby="overview-title">
+          <div class="hm-wrap hm-intro-grid">
+            <div class="hm-intro-prose">
+              <h2 id="overview-title">Built in the field, inspected in the open</h2>
+              <p>
+                Most explanations of modern AI models stop at high-level block diagrams or marketing
+                benchmarks. I build production agent and inference systems at Databricks, then take
+                their mechanics apart until every weight matrix, cache slot, and GPU dollar accounts
+                for itself.
+              </p>
+              <p>
+                Each monograph here pairs hand-crafted visual plates with interactive steppers and
+                reproducible evaluation harnesses so you can test the underlying claims yourself
+                rather than taking them on faith.
+              </p>
+            </div>
 
-            <rect x="8" y="12" width="524" height="246" rx="6" fill="#FFFFFF" stroke="#D8DFEA" stroke-width="1.2" />
+            <aside class="hm-params" aria-label="Author field parameters">
+              <h3>Field parameters</h3>
+              <dl class="hm-kv-list">
+                <div>
+                  <dt>Role</dt>
+                  <dd>AI Solutions Architect, Databricks</dd>
+                </div>
+                <div>
+                  <dt>Base</dt>
+                  <dd>Bengaluru, India</dd>
+                </div>
+                <div>
+                  <dt>Focus areas</dt>
+                  <dd>Agents, evaluation, GPU serving</dd>
+                </div>
+                <div>
+                  <dt>Latest series</dt>
+                  <dd>Looped Transformers (2 parts)</dd>
+                </div>
+              </dl>
+            </aside>
+          </div>
+        </section>
 
-            <text x="28" y="42" font-family="Inclusive Sans, sans-serif" font-size="14" font-weight="600" fill="#0E131A">
-              Inkling 2 Mini forward pass: 24 physical layers to 48 logical visits
-            </text>
+        <section
+          class="hm-band hm-band-tint"
+          id="series"
+          data-readout="Series · Looped Transformers"
+          aria-labelledby="series-heading"
+        >
+          <div class="hm-wrap">
+            <HomeSeriesTransect client:visible />
+          </div>
+        </section>
 
-            <rect x="28" y="68" width="96" height="84" rx="5" fill="#F2F4F7" stroke="#0E131A" stroke-width="1.3" />
-            <text x="76" y="102" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="14" font-weight="600" fill="#0E131A">Prelude</text>
-            <text x="76" y="124" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="13" fill="#4E5969">6 layers</text>
-            <text x="76" y="142" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="13" fill="#4E5969">1 pass</text>
+        <section
+          class="hm-band"
+          id="writing-title"
+          data-readout="Field index · 8 pieces"
+          aria-labelledby="index-heading"
+        >
+          <div class="hm-wrap">
+            <div class="hm-index-head">
+              <h2 id="index-heading">Field monograph index</h2>
+              <p>
+                Eight interactive studies, visual dissections, and Databricks benchmarks ordered
+                from newest to earliest.
+              </p>
+            </div>
+            <WritingIndex essays={essays} client:visible />
+          </div>
+        </section>
 
-            <line x1="124" y1="110" x2="162" y2="110" stroke="#0E131A" stroke-width="1.6" marker-end="url(#home-arr-ink)" />
+        <section
+          class="hm-band-night"
+          id="lab"
+          data-readout="Night lab · Interactive"
+          data-night="true"
+          aria-labelledby="lab-title"
+        >
+          <div class="hm-wrap">
+            <div class="hm-night-head">
+              <h2 id="lab-title">Interactive workbenches and city miniatures</h2>
+              <p>
+                Live systems traces and illustrated visual experiments designed to inspect step by
+                step.
+              </p>
+            </div>
 
-            <rect x="166" y="60" width="186" height="100" rx="6" fill="#EBF2FC" stroke="#174EA6" stroke-width="1.8" />
-            <text x="259" y="88" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="14" font-weight="600" fill="#174EA6">Shared MoE core</text>
-            <text x="259" y="110" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="13" fill="#0E131A">12 physical layers</text>
-            <text x="259" y="132" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="13" fill="#174EA6">3 passes (36 visits)</text>
+            <div class="hm-night-grid">
+              <div class="hm-night-workbench">
+                <AgentWorkbench client:visible />
+              </div>
 
-            <path
-              d="M 304 160 L 304 188 L 214 188 L 214 164"
-              fill="none"
-              stroke="#174EA6"
-              stroke-width="1.8"
-              class="hs-anim-flow"
-              marker-end="url(#home-arr)"
-            />
-            <text x="259" y="206" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="13" fill="#174EA6">
-              Rank-64 cross-pass gate
-            </text>
+              <div class="hm-night-stories">
+                <a class="hm-night-story" href="/pocket-bengaluru/">
+                  <img
+                    src="/pocket-bengaluru/market.webp"
+                    alt="Illustrated city atlas of KR Market, Cubbon Park, and MG Road in Bengaluru"
+                    loading="lazy"
+                    width="500"
+                    height="300"
+                  />
+                  <h3>Pocket Bengaluru</h3>
+                  <p>
+                    Explore the flower lanes of KR Market, the reading lawns of Cubbon Park, and the
+                    Purple Line above MG Road across three neighbourhoods and fourteen guided stops.
+                  </p>
+                  <span class="hm-night-link">Open the illustrated atlas →</span>
+                </a>
 
-            <line x1="352" y1="110" x2="390" y2="110" stroke="#0E131A" stroke-width="1.6" marker-end="url(#home-arr-ink)" />
+                <a class="hm-night-story" href="/blog/how-llms-are-built/">
+                  <h3>Before the Answer</h3>
+                  <p>
+                    Sixteen animated drawings following one prompt from raw text and tokenization
+                    through attention matrices, pretraining, and the first generated word.
+                  </p>
+                  <span class="hm-night-link">Step inside the visual story →</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
 
-            <rect x="394" y="68" width="116" height="84" rx="5" fill="#F2F4F7" stroke="#0E131A" stroke-width="1.3" />
-            <text x="452" y="102" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="14" font-weight="600" fill="#0E131A">Coda</text>
-            <text x="452" y="124" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="13" fill="#4E5969">6 layers</text>
-            <text x="452" y="142" text-anchor="middle" font-family="Inclusive Sans, sans-serif" font-size="13" fill="#4E5969">Next token</text>
-
-            <line x1="28" y1="226" x2="510" y2="226" stroke="#D8DFEA" stroke-width="1" />
-            <text x="28" y="246" font-family="Inclusive Sans, sans-serif" font-size="13" fill="#4E5969">
-              26.4B stored (~20 GB) · 5.4B effective active · 48 KV cache slots
-            </text>
-          </svg>
-        </div>
-      </div>
-    </section>
-
-    <section class="hs-writing hs-width" aria-labelledby="writing-title">
-      <div class="hs-section-head">
-        <h2 id="writing-title">Writing and experiments</h2>
-        <p>Filter by interactive essays or empirical benchmarks.</p>
-      </div>
-      <WritingIndex essays={essays} client:visible />
-    </section>
-
-    <section class="hs-lab hs-width" aria-labelledby="lab-title">
-      <div class="hs-section-head">
-        <h2 id="lab-title">Interactive workbenches and visual pieces</h2>
-        <p>Live traces and visual explainers built to inspect rather than skim.</p>
-      </div>
-      <div class="hs-lab-grid">
-        <AgentWorkbench client:visible />
-        <div class="hs-highlights">
-          <a class="hs-highlight-item" href="/blog/how-llms-are-built/">
-            <h3>Before the Answer</h3>
+      <footer class="hm-footer" id="colophon" data-readout="Colophon · Praneeth Paikray">
+        <div class="hm-wrap hm-footer-grid">
+          <div>
+            <h2>Colophon and field note</h2>
             <p>
-              Sixteen animated scenes tracing one prompt from tokenization and attention matrices to
-              pretraining, post-training, and the first generated word.
+              Written and engineered by Praneeth Paikray in Bengaluru. Personal technical writing
+              and independent experiments; views and benchmarks are my own.
             </p>
-            <span class="hs-inline-link">Open the visual story ↗</span>
-          </a>
-          <a class="hs-highlight-item" href="/pocket-bengaluru/">
-            <img
-              class="hs-pocket-thumb"
-              src="/pocket-bengaluru/market.webp"
-              alt="Illustrated miniature view of KR Market and Bengaluru neighbourhoods"
-              loading="lazy"
-              width="500"
-              height="300"
-            />
-            <h3>Pocket Bengaluru</h3>
-            <p>
-              Explore the flower lanes of KR Market, the reading lawns of Cubbon Park, and the
-              Purple Line above MG Road across three neighbourhoods and fourteen guided stops.
-            </p>
-            <span class="hs-inline-link">Explore the atlas ↗</span>
-          </a>
+          </div>
+          <div class="hm-footer-right">
+            <nav class="hm-footer-links" aria-label="Elsewhere">
+              <a href="#top">Return to top</a>
+              <a href="https://github.com/Praneeth16">GitHub</a>
+              <a href="https://www.linkedin.com/in/praneeth-paikray/">LinkedIn</a>
+              <a href="/rss.xml">RSS</a>
+            </nav>
+            <span>© 2026 Praneeth Paikray</span>
+          </div>
         </div>
-      </div>
-    </section>
+      </footer>
+    </div>
 
-    <section class="hs-about hs-width" aria-labelledby="about-title">
-      <div>
-        <h2 id="about-title">Built in the field, shared in the open</h2>
-      </div>
-      <div>
-        <p>
-          I am Praneeth Paikray, an AI Solutions Architect at Databricks in Bengaluru. My work sits
-          around agent systems, deterministic evaluation, and GPU serving economics.
-        </p>
-        <p>
-          This site collects the architecture studies, reproducible experiments, and visual notes I
-          write while testing what holds up in production.
-        </p>
-        <div class="hs-about-links">
-          <a href="https://github.com/Praneeth16">GitHub ↗</a>
-          <a href="https://www.linkedin.com/in/praneeth-paikray/">LinkedIn ↗</a>
-          <a href="/rss.xml">RSS ↗</a>
-        </div>
-      </div>
-    </section>
-  </div>
-</BaseLayout>
+    <script is:inline>
+      (() => {
+        const nav = document.getElementById('hm-nav');
+        const readout = document.getElementById('hm-readout');
+        const nightEl = document.querySelector('[data-night="true"]');
+        const sections = Array.from(document.querySelectorAll('[data-readout]'));
+
+        const updateNav = () => {
+          if (!nav) return;
+          nav.classList.toggle('is-scrolled', window.scrollY > 40);
+          if (nightEl) {
+            const rect = nightEl.getBoundingClientRect();
+            const overNight = rect.top <= 64 && rect.bottom >= 64;
+            nav.classList.toggle('is-night', overNight);
+          }
+          if (readout) {
+            for (let i = sections.length - 1; i >= 0; i--) {
+              const r = sections[i].getBoundingClientRect();
+              if (r.top <= 160) {
+                readout.textContent = sections[i].getAttribute('data-readout') || '';
+                break;
+              }
+            }
+          }
+        };
+
+        window.addEventListener('scroll', updateNav, { passive: true });
+        updateNav();
+      })();
+    </script>
+  </body>
+</html>

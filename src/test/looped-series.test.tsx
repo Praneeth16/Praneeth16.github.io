@@ -4,6 +4,29 @@ import { expect, test } from 'vitest';
 import Part1EvolutionStepper from '../components/looped/Part1EvolutionStepper';
 import Part2ArchitectureStepper from '../components/looped/Part2ArchitectureStepper';
 import DatabricksCostExplorer from '../components/looped/DatabricksCostExplorer';
+import InteractiveLoopPlate from '../components/looped/InteractiveLoopPlate';
+import HomeSeriesTransect from '../components/home/HomeSeriesTransect';
+
+test('InteractiveLoopPlate lets readers inspect blocks and switch pass phases', async () => {
+  const user = userEvent.setup();
+  render(<InteractiveLoopPlate />);
+  expect(screen.getByRole('heading', { name: /Cross-pass gate g/i })).toBeTruthy();
+
+  await user.click(screen.getByRole('button', { name: 'MoE / FFN' }));
+  expect(screen.getByText(/Shared top-8 of 128 NVFP4 experts/i)).toBeTruthy();
+
+  await user.click(screen.getByRole('tab', { name: 'coda' }));
+  expect(screen.getByText(/Layers 18 to 23 run once/i)).toBeTruthy();
+});
+
+test('HomeSeriesTransect switches between Part 1 and Part 2', async () => {
+  const user = userEvent.setup();
+  render(<HomeSeriesTransect />);
+  expect(screen.getByText(/Read Part 1: Architecture breakdown/i)).toBeTruthy();
+
+  await user.click(screen.getByRole('radio', { name: 'Part 2: Databricks AIR' }));
+  expect(screen.getByText(/Read Part 2: Databricks AIR field guide/i)).toBeTruthy();
+});
 
 test('Part1EvolutionStepper switches modes via segmented control', async () => {
   const user = userEvent.setup();
@@ -32,17 +55,14 @@ test('Part2ArchitectureStepper toggles Goodfire d_2027 lens and switches to Mode
 test('DatabricksCostExplorer matches verified extraction, Q&A, and routing cost numbers', async () => {
   const user = userEvent.setup();
   render(<DatabricksCostExplorer />);
-  // Default extraction preset: $8.67 baseline vs $3.21 Inkling 2 Mini
   expect(screen.getByText('$8.67 / 1k')).toBeTruthy();
   expect(screen.getByText('$3.21 / 1k')).toBeTruthy();
 
-  // Switch to ticket routing control: $1.03 baseline vs $1.43 Inkling 2 Mini
   await user.click(screen.getByRole('radio', { name: 'Ticket routing (control)' }));
   expect(screen.getByText('$1.03 / 1k')).toBeTruthy();
   expect(screen.getByText('$1.43 / 1k')).toBeTruthy();
   expect(screen.getByText(/Baseline wins by/i)).toBeTruthy();
 
-  // Switch to short doc Q&A: $9.60 baseline vs $4.57 Inkling 2 Mini
   await user.click(screen.getByRole('radio', { name: 'Short doc Q&A' }));
   expect(screen.getByText('$9.60 / 1k')).toBeTruthy();
   expect(screen.getByText('$4.57 / 1k')).toBeTruthy();
