@@ -3,9 +3,9 @@ import '../../../styles/looped-series.css';
 import Part2ArchitectureStepper from '../../../components/looped/Part2ArchitectureStepper';
 import DatabricksCostExplorer from '../../../components/looped/DatabricksCostExplorer';
 
-const title = 'Looped Transformers, Part 2: Running Inkling 2 Mini on Databricks AI Runtime';
+const title = 'Looped transformers, part 2, running Inkling 2 Mini on Databricks AI Runtime';
 const description =
-  'Illustrated Databricks field guide to Inkling 2 Mini: 24-to-48 forward pass, AI Runtime notebooks, Custom LLM Serving on H100, and interactive serving economics.';
+  'A plain English Databricks field guide to Inkling 2 Mini, covering the 48 layer forward pass, AI Runtime notebooks, Custom LLM Serving on one H100 GPU, and serving cost math.';
 const url = 'https://praneeth16.github.io/blog/looped-transformers-part-2/';
 
 const airCell1 = `# Cell 1: Install Day-0 compatible stack in AIR Standard v6
@@ -166,108 +166,93 @@ print(resp.choices[0].message.content)`;
           <nav class="ls-nav" aria-label="Series navigation">
             <a href="/blog/looped-transformers-part-1/">Part 1</a>
             <a href="/blog/looped-transformers-part-2/" aria-current="page">Part 2</a>
-            <a href="/#writing-title">Field index</a>
+            <a href="/#writing-title">Articles</a>
           </nav>
-          <span class="ls-readout" id="ls-readout">Part 2 · Databricks AIR</span>
+          <span class="ls-readout" id="ls-readout">Part 2, Databricks AIR</span>
         </div>
       </header>
 
       <section
         class="ls-hero"
         style="background-image: url('/art/part2-hero.jpg');"
-        data-readout="Part 2 · Databricks AIR"
+        data-readout="Part 2, Databricks AIR"
         aria-labelledby="p2-title"
       >
         <div class="ls-hero-inner">
           <div class="ls-hero-copy">
             <h1 id="p2-title">Running Inkling 2 Mini on Databricks AI Runtime</h1>
             <p>
-              From the 24-physical to 48-logical layer sweep to Custom LLM Serving on H100 GPUs
-              and live break-even economics across four enterprise workloads.
+              How a 24 layer looped model runs 48 layer applications per token, how to deploy it on
+              Databricks Custom LLM Serving, and when it actually lowers your GPU bill.
             </p>
-            <a class="ls-hero-btn" href="#profile">Inspect the deployment</a>
+            <a class="ls-hero-btn" href="#profile">Start reading</a>
           </div>
         </div>
       </section>
 
       <main>
-        <section class="ls-band" id="profile" data-readout="Model profile · 24 to 48">
+        <section class="ls-band" id="profile" data-readout="Model profile and verdict">
           <div class="ls-wrap ls-split-intro">
             <div>
-              <h2>Verified model profile and operating verdict</h2>
+              <h2>What Inkling 2 Mini is and where it pays off on Databricks</h2>
               <p class="ls-dropcap">
-                Inkling 2 Mini matches or beats dense 27B open models on agentic coding and messy
-                document parsing using roughly 5x fewer effective active parameters. On Databricks
-                today, however, it requires a <strong>1x H100 (<code>GPU_XLARGE</code>, $7.00/hr)</strong>{' '}
-                with no scale-to-zero and a Day-0 vLLM nightly build. Pilot it on{' '}
-                <strong>complex PDF and invoice extraction</strong> first, never on simple ticket
-                routing where a 4B model on an A10G ($1.40/hr) is already cheaper.
+                Thinking Machines Lab released Inkling 2 Mini on November 20, 2026 under the Apache
+                2.0 license. It is a multimodal sparse mixture of experts model that stores 24
+                physical decoder layers in about 20 GB of disk space and runs 48 logical layer
+                applications for every token by looping its middle 12 layers three times.
               </p>
               <p>
-                Every specification in the ledger opposite is verified against Thinking Machines
-                Lab's{' '}
-                <a
-                  href="https://thinkingmachines.ai/model-card/inkling-2-mini/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Model Card
-                </a>
-                ,{' '}
-                <a
-                  href="https://huggingface.co/thinkingmachines/Inkling-2-Mini"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Hugging Face checkpoint
-                </a>
-                , and{' '}
-                <a
-                  href="https://vllm.ai/blog/2026-11-20-inkling2-mini"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  vLLM Day-0 guide
-                </a>{' '}
-                (Nov 20, 2026). Throughout this field guide we carry one concrete ticket-triage
-                prompt end to end.
+                On coding and document extraction benchmarks, Inkling 2 Mini matches or beats dense
+                27B open models while using about one fifth as many active parameters per token.
+                That looks attractive on paper, yet Databricks hardware pricing adds an important
+                constraint. Today, serving Inkling 2 Mini on Databricks requires one H100 GPU (
+                <code>GPU_XLARGE</code> at $7.00 per hour, with no scale to zero) and a Day 0 vLLM
+                nightly build.
+              </p>
+              <p>
+                Because an H100 costs five times as much per hour as an A10G ($1.40 per hour),
+                Inkling 2 Mini saves money only when it replaces a heavier model that already needs
+                an H100. Pilot it first on complex PDF and invoice extraction. Do not put it on
+                simple support ticket routing where a 4B model on an A10G is already accurate and
+                cheaper.
               </p>
 
               <div class="ls-caveat">
                 <p>
-                  <strong>Not disclosed by publisher:</strong> total pretraining token count, exact
-                  dataset proportions, learning-rate schedules, knowledge cutoff date, and the
-                  parameter count of the internal teacher model used for healing distillation.
+                  What the publisher has not disclosed. Thinking Machines Lab has not published the
+                  total pretraining token count, exact dataset proportions, learning rate schedule,
+                  knowledge cutoff date, or the size of the internal teacher model used during
+                  distillation.
                 </p>
               </div>
             </div>
 
-            <aside class="ls-params" aria-label="Inkling 2 Mini verified parameters">
+            <aside class="ls-params" aria-label="Verified model specifications">
               <h3>Verified checkpoint ledger</h3>
               <dl class="ls-kv-rows">
                 <div>
                   <dt>Checkpoint ID</dt>
-                  <dd><code>Inkling-2-Mini</code> (3-pass)</dd>
+                  <dd><code>Inkling-2-Mini</code> (fixed 3 passes)</dd>
                 </div>
                 <div>
                   <dt>License</dt>
-                  <dd>Apache 2.0 (Model AUP)</dd>
+                  <dd>Apache 2.0 (with Model AUP)</dd>
                 </div>
                 <div>
                   <dt>Layers</dt>
-                  <dd>24 physical / 48 logical</dd>
+                  <dd>24 stored, 48 logical visits</dd>
                 </div>
                 <div>
                   <dt>Parameters</dt>
-                  <dd>26.4B / 3.4B uniq / 5.4B eff</dd>
+                  <dd>26.4B total, 3.4B unique, 5.4B active</dd>
                 </div>
                 <div>
-                  <dt>Precision &amp; size</dt>
-                  <dd>NVFP4 + MXFP8 (~20 GB)</dd>
+                  <dt>Precision and size</dt>
+                  <dd>NVFP4 and MXFP8, about 20 GB</dd>
                 </div>
                 <div>
-                  <dt>Context &amp; vision</dt>
-                  <dd>1M (262K H100) · 23-L ViT</dd>
+                  <dt>Context and vision</dt>
+                  <dd>1M (262K on H100), 23 layer ViT</dd>
                 </div>
               </dl>
             </aside>
@@ -277,39 +262,75 @@ print(resp.choices[0].message.content)`;
         <section
           class="ls-band ls-band-tint"
           id="sweep"
-          data-readout="Forward pass · 48 visits"
+          data-readout="48 layer forward pass"
           aria-labelledby="sweep-title"
         >
           <div class="ls-wrap">
-            <h2 id="sweep-title">Interactive 48-visit layer sweep and Goodfire lens</h2>
+            <h2 id="sweep-title">How one request travels through all 48 layer applications</h2>
             <p class="ls-prose-col">
-              Scrub through Inkling 2 Mini's 24-physical to 48-logical layer sweep alongside Dense
-              (Qwen3.8-27B), Sparse MoE (Qwen3.6-35B-A3B), and the Part 1 Model A vs Model B race.
-              Toggle the <strong>Goodfire d_2027 lens</strong> to inspect cross-loop signaling at
-              the end of Block 3 (0-indexed <code>L17</code>, Goodfire <code>L18</code>).
+              To make the mechanics concrete, follow one enterprise request all the way from forward
+              pass to serving cost. Suppose an incident triage service sends this prompt to the
+              model: "Extract severity, service, and routing_queue as JSON: Customer Acme Corp
+              reports EU-West checkout latency spiked to 4.2s after v2.14 deploy; HTTP 504 on
+              /v2/orders."
+            </p>
+            <p class="ls-prose-col">
+              First, the tokenizer and an optional 23 layer vision encoder map the input into hidden
+              vectors of width 2,304. The chat template also inserts a numeric{' '}
+              <code>reasoning_effort</code> setting (default 0.9). Next, the first 6 layers (layers
+              0 to 5, the prelude) run once. In every 6 layer block, five layers use a 1,024 token
+              sliding attention window and the sixth layer uses full attention, paired with short
+              convolutions and a router that activates 8 of 128 experts.
+            </p>
+            <p class="ls-prose-col">
+              Then the middle 12 layers (layers 6 to 17) run three times using the same stored
+              weights. Every pass starts from the prelude output so the original prompt never gets
+              overwritten. Starting on pass 2, each core layer merges a message from the previous
+              pass into its four sublayer inputs (query, key, value, and feed forward, making 48
+              messages per token per pass) through a learned rank 64 gate. Every visit writes its
+              own KV cache and short convolution state, so the 24 physical layers maintain 48 KV
+              caches in GPU memory. Finally, layers 18 to 23 (the coda, with 8 bit MXFP8 experts on
+              layers 20 to 23) run once to predict the next token. A bundled 3 layer draft model
+              called DSpark (0.6 GB) can also tap visits 5, 23, 41, and 48 to draft up to 7
+              speculative tokens at a time.
             </p>
 
             <Part2ArchitectureStepper client:visible />
 
             <div class="ls-two-col-prose">
               <div>
-                <h3>Rank-64 cross-pass gating and 48 isolated caches</h3>
+                <h3>Fixed production loops versus variable research loops</h3>
                 <p>
-                  Every pass of the 12 core layers (<code>L6</code> to <code>L17</code>) restarts
-                  from the prelude output rather than feeding raw pass output back in. From Pass 2
-                  onward, 48 sublayer inputs (Q, K, V, MLP) merge prior-pass messages through a
-                  learned rank-64 gated controller, while each visit writes its own KV and short
-                  convolution cache (<strong>48 caches total</strong>).
+                  Keep the two checkpoints separate. On the production checkpoint (
+                  <code>thinkingmachines/Inkling-2-Mini</code>), the loop count is fixed at 3 passes
+                  and vLLM rejects any override. If you want to test different pass counts, Thinking
+                  Machines released a research checkpoint (
+                  <code>thinkingmachines/TML-d24-varloop-research</code>) marked not for production
+                  where you can pass <code>loop_num_passes</code> in Hugging Face or vLLM. Both
+                  models accept <code>reasoning_effort</code> from 0.0 to 0.99, though setting it to
+                  the minimum does not turn off reasoning completely.
                 </p>
               </div>
               <div>
-                <h3>How training unlocked serial depth without memorizing facts</h3>
+                <h3>How the model learned to use the loop</h3>
                 <p>
-                  Trained natively in NVFP4/MXFP8 with zero-initialized cross-pass gates, pruned
-                  from 384 to 128 experts, healed on 1T distilled tokens, and refined with 2.2T
-                  tokens of RL. On <code>TML-d24-varloop-research</code>, moving 1 to 3 to 5 passes
-                  lifted MRCR v2 (256K to 512K) from <strong>27.2% to 89.2% to 92.1%</strong> while
-                  SimpleQA Verified stayed flat at 6.3% to 7.3%.
+                  Thinking Machines trained Inkling 2 Mini natively in 4 bit NVFP4 and 8 bit MXFP8
+                  on GB300 GPUs so there is no post training quantization drop. The cross pass gate
+                  started closed during early training and opened gradually. Midway through
+                  training, the team pruned the experts from 384 down to the 128 most used per layer
+                  and healed the model on 1 trillion distilled tokens from a larger internal model.
+                  They then ran supervised fine tuning, 2.2 trillion tokens of reinforcement
+                  learning, and on policy alignment.
+                </p>
+                <p>
+                  Benchmarks confirm what the loop buys and what it does not buy. On the variable
+                  pass checkpoint, moving from 1 to 3 to 5 passes raised MRCR v2 long context recall
+                  from 27.2% to 89.2% to 92.1% and DeepSWE v1.1 from 0.7% to 47.4% to 48.2%. By
+                  contrast, memorized fact recall stayed flat. SimpleQA Verified hovered between
+                  6.3% and 7.3%, and AA-Omniscience non hallucination (63.4%) trailed dense
+                  Qwen3.8-27B (71.4%). Because intermediate checkpoints were not published, you
+                  cannot separate how much of the coding gain came from looping versus the 1T
+                  distillation and 2.2T reinforcement learning stages.
                 </p>
               </div>
             </div>
@@ -319,11 +340,11 @@ print(resp.choices[0].message.content)`;
         <section
           class="ls-band"
           id="air-deploy"
-          data-readout="Databricks AIR · Serving"
+          data-readout="Databricks AIR and serving"
           aria-labelledby="air-title"
         >
           <div class="ls-wrap ls-prose-col">
-            <h2 id="air-title">Running on Databricks AI Runtime and Custom LLM Serving</h2>
+            <h2 id="air-title">Running first inference on Databricks AI Runtime</h2>
             <p>
               <a
                 href="https://docs.databricks.com/aws/en/machine-learning/ai-runtime/"
@@ -332,23 +353,25 @@ print(resp.choices[0].message.content)`;
               >
                 Databricks AI Runtime (AIR)
               </a>{' '}
-              provisions serverless <code>1x H100 (80 GB)</code> notebooks. Start from the minimal{' '}
-              <strong><code>Standard v6</code></strong> environment rather than <code>AI v6</code>{' '}
-              so you pin Day-0 <code>transformers</code> and vLLM nightly wheels cleanly.
+              gives you serverless GPU notebooks on <code>1x A10</code>, <code>1x H100</code>,{' '}
+              <code>8x H100</code>, and <code>8x B300</code>. Because Inkling 2 Mini takes about 20
+              GB for weights plus 48 KV caches (32 GB or more of VRAM recommended), pick one H100
+              (80 GB) and start from the minimal <code>Standard v6</code> environment rather than{' '}
+              <code>AI v6</code> so you control the exact <code>transformers</code> version.
             </p>
 
             <div class="ls-caveat">
               <p>
-                <strong>Verification label (untested reference code):</strong> Synthesized from
-                November 2026 Hugging Face, vLLM, and Databricks AIR / Custom LLM Serving docs; not
-                executed in a live workspace. Target: AIR <code>Standard v6</code>,{' '}
-                <code>1x H100 (80 GB)</code>.
+                Verification note. The notebook cells and deployment script below are untested
+                reference code written from the November 2026 Hugging Face, vLLM, and Databricks
+                documentation. Test them in a staging AIR Standard v6 notebook on one H100 before
+                promoting to production.
               </p>
             </div>
 
             <div class="ls-code-wrap">
               <div class="ls-code-head">
-                <span>AIR Notebook Cell 1: Dependencies</span>
+                <span>AIR notebook cell 1, install dependencies</span>
                 <button type="button" class="ls-copy-btn" data-copy={airCell1}>
                   Copy snippet
                 </button>
@@ -358,7 +381,7 @@ print(resp.choices[0].message.content)`;
 
             <div class="ls-code-wrap">
               <div class="ls-code-head">
-                <span>AIR Notebook Cell 2: Smoke test and timed JSON triage</span>
+                <span>AIR notebook cell 2, warm up and time one ticket extraction</span>
                 <button type="button" class="ls-copy-btn" data-copy={airCell2}>
                   Copy snippet
                 </button>
@@ -366,29 +389,45 @@ print(resp.choices[0].message.content)`;
               <pre><code>{airCell2}</code></pre>
             </div>
 
-            <h3>Three-step AIR-to-Serving checklist</h3>
+            <h2>Deploying with Databricks Custom LLM Serving</h2>
+            <p>
+              Once your smoke test passes in AIR, you can serve Inkling 2 Mini behind a managed
+              OpenAI compatible endpoint using{' '}
+              <a
+                href="https://docs.databricks.com/aws/en/machine-learning/model-serving/serve-custom-llms"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Databricks Custom LLM Serving
+              </a>{' '}
+              (Public Preview in US regions on AWS and Azure). Custom LLM Serving supports any model
+              that vLLM runs on one GPU up to 80 GB of VRAM, logged from AIR with{' '}
+              <code>mlflow&gt;=3.12</code> and <code>databricks-sdk&gt;=0.102.0</code>.
+            </p>
+            <p>Follow these three checks before creating the endpoint:</p>
             <ol>
               <li>
-                <strong>Pin H100 and vLLM nightly:</strong> Select <code>GPU_XLARGE</code> (1x H100
-                80 GB). A10G (24 GB) cannot fit ~20 GB weights plus 48 KV caches; L40S is outside
-                vLLM's verified Day-0 matrix. Cap context at <code>262,144</code> on H100.
+                Select <code>GPU_XLARGE</code> (one 80 GB H100). An A10G (24 GB) cannot hold the 20
+                GB checkpoint plus 48 KV caches, and L40S is outside vLLM's verified Day 0 matrix.
+                On H100, vLLM's recipe caps context length at 262,144 tokens and requires vLLM{' '}
+                <code>0.35.0+nightly</code> until stable wheels land.
               </li>
               <li>
-                <strong>Verify locally on port 3000 first:</strong> Download weights to{' '}
-                <code>/tmp/inkling-2-mini</code> (never <code>/Workspace</code>) and smoke-test vLLM
-                inside AIR on ports <code>3000-3999</code> before packaging.
+                Download weights to local disk at <code>/tmp/inkling-2-mini</code> rather than{' '}
+                <code>/Workspace</code>, and test vLLM locally inside AIR on port 3000 first because
+                AIR restricts local ports to the 3000 to 3999 range.
               </li>
               <li>
-                <strong>Package with env_pack and deploy without scale-to-zero:</strong> Switch
-                entrypoint to <code>--port 8080</code>, log with <code>mlflow&gt;=3.12</code>,
-                register via <code>env_pack="databricks_model_serving"</code>, and set{' '}
-                <code>scale_to_zero_enabled=False</code>.
+                Switch the MLflow entrypoint back to <code>--port 8080</code>, register the model to
+                Unity Catalog with <code>env_pack="databricks_model_serving"</code>, and set{' '}
+                <code>scale_to_zero_enabled=False</code> because <code>GPU_XLARGE</code> does not
+                support scale to zero.
               </li>
             </ol>
 
             <div class="ls-code-wrap">
               <div class="ls-code-head">
-                <span>Unity Catalog registration and Custom LLM Serving (Python)</span>
+                <span>Register to Unity Catalog and create the Custom LLM Serving endpoint</span>
                 <button type="button" class="ls-copy-btn" data-copy={deployScript}>
                   Copy script
                 </button>
@@ -397,11 +436,14 @@ print(resp.choices[0].message.content)`;
             </div>
 
             <p>
-              <strong>Fallback paths when blocked by GPU region or nightly wheels:</strong> run the
-              official <code>vllm/vllm-openai:inkling-2-mini</code> container on{' '}
-              <strong>AIR custom containers plus Ray Data</strong> for offline Lakehouse batch jobs
-              (eliminating idle H100 billing), or route Thinking Machines' API ($0.15/1M in, $0.50/1M
-              out) through <strong>Databricks Unity Gateway External Models</strong>.
+              If your workspace is outside <code>us-west-2</code> or if nightly vLLM wheels fail
+              packaging before the next stable release, two practical fallbacks work today. For
+              offline Lakehouse document extraction, run the official{' '}
+              <code>vllm/vllm-openai:inkling-2-mini</code> Docker image inside AIR custom containers
+              with Ray Data, which also avoids paying for an idle H100 overnight. For low volume
+              online pilots, route Thinking Machines' first party API ($0.15 per 1M input tokens,
+              $0.50 per 1M output tokens per Artificial Analysis) through Databricks Unity Gateway
+              External Models.
             </p>
           </div>
         </section>
@@ -409,46 +451,63 @@ print(resp.choices[0].message.content)`;
         <section
           class="ls-band-night"
           id="economics"
-          data-readout="Night balance · H100 economics"
+          data-readout="H100 serving economics"
           data-night="true"
           aria-labelledby="econ-title"
         >
           <div class="ls-wrap">
-            <h2 id="econ-title">When looping lowers your Databricks GPU bill</h2>
+            <h2 id="econ-title">Which enterprise workloads actually cost less on Databricks</h2>
             <dl class="ls-night-meta">
               <div>
                 <dt>1x A10G (GPU_MEDIUM)</dt>
-                <dd>20 DBU/hr ($1.40/hr)</dd>
+                <dd>20 DBU/hr ($1.40 per hour)</dd>
               </div>
               <div>
                 <dt>1x H100 (GPU_XLARGE)</dt>
-                <dd>100 DBU/hr ($7.00/hr)</dd>
+                <dd>100 DBU/hr ($7.00 per hour)</dd>
               </div>
               <div>
-                <dt>PDF extraction est.</dt>
-                <dd>$3.21 to $4.37 vs $8.67 / 1k</dd>
+                <dt>PDF extraction estimate</dt>
+                <dd>$3.21 to $4.37 vs $8.67 per 1k</dd>
               </div>
               <div>
                 <dt>Ticket routing control</dt>
-                <dd>$1.43 vs $1.03 / 1k (A10G wins)</dd>
+                <dd>$1.43 vs $1.03 per 1k (A10G wins)</dd>
               </div>
             </dl>
 
             <figure class="ls-plate-frame">
               <img
                 src="/art/part2-plate-night.jpg"
-                alt="Nocturnal brass and cobalt scientific balance scale weighing a tall stack of frosted glass slabs against a single compact emerald-and-cobalt looped crystal prism"
+                alt="Nocturnal brass balance scale weighing a tall stack of dense layers against a compact looped crystal core"
                 loading="lazy"
               />
               <figcaption>
-                <strong>Same-GPU equilibrium plate.</strong> Because H100 costs 5x an A10G with no
-                scale-to-zero, Inkling 2 Mini wins decisively only when it replaces a heavier
-                H100-class model (such as dense 27B) and outpaces any chain-of-thought verbosity
-                increase.
+                Same GPU economics. Because an H100 costs $7.00 per hour with no scale to zero,
+                Inkling 2 Mini cuts serving bills when it replaces a 27B dense model on an H100, and
+                raises bills when it replaces a 4B model on a $1.40 per hour A10G.
               </figcaption>
             </figure>
 
-            <div class="ls-table-wrap" style="margin-top: 32px;">
+            <p style="margin-top: 28px;">
+              Published{' '}
+              <a
+                href="https://www.databricks.com/product/pricing/model-serving"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Databricks Model Serving list prices
+              </a>{' '}
+              on AWS ($0.070 per DBU including instance cost) put <code>GPU_MEDIUM</code> (1x A10G)
+              at $1.40 per hour and <code>GPU_XLARGE</code> (1x H100) at $7.00 per hour. All H100
+              throughput numbers below are engineering estimates scaled conservatively from vLLM's
+              measured GB200 numbers (about 4,400 output tokens per second with DSpark) because H100
+              lacks native Blackwell FP4 tensor cores. Each row calculates cost per 1,000 qualifying
+              results using{' '}
+              <code>(Hourly GPU * 1,000 / Effective req/hr) * (1 + Retry%) + (Fallback% * 1,000 * $Fallback)</code>.
+            </p>
+
+            <div class="ls-table-wrap">
               <table>
                 <thead>
                   <tr>
@@ -457,56 +516,57 @@ print(resp.choices[0].message.content)`;
                     <th>Baseline model and GPU</th>
                     <th>Baseline $/1k</th>
                     <th>Inkling 2 Mini $/1k</th>
-                    <th>Verdict</th>
+                    <th>Result</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td>Ticket routing (&gt;=97% acc, p95 &lt;=1.5s)</td>
                     <td>500 / 150</td>
-                    <td>Qwen3.5-4B · 1x A10G ($1.40/hr)</td>
+                    <td>Qwen3.5-4B on 1x A10G ($1.40/hr)</td>
                     <td>$1.03</td>
                     <td class="ls-lose">$1.43</td>
-                    <td>Baseline wins (+39% on Inkling). A10G is 5x cheaper per hour.</td>
+                    <td>Baseline wins (+39% cost on Inkling because A10G is 5x cheaper per hour).</td>
                   </tr>
                   <tr>
                     <td>Messy PDF extraction (&gt;=95% F1, p95 &lt;=4.0s)</td>
                     <td>2,500 / 400</td>
-                    <td>Qwen3.8-27B · 1x H100 ($7.00/hr)</td>
+                    <td>Qwen3.8-27B on 1x H100 ($7.00/hr)</td>
                     <td>$8.67</td>
                     <td class="ls-win">$3.21 to $4.37</td>
-                    <td>Inkling wins (-50% to -63%); upper bound adds +38% CoT tokens.</td>
+                    <td>Inkling wins (50% to 63% lower); upper bound adds 38% longer reasoning text.</td>
                   </tr>
                   <tr>
-                    <td>Short doc Q&amp;A (&gt;=92% faithful, p95 &lt;=3.5s)</td>
+                    <td>Short document Q&amp;A (&gt;=92% faithful, p95 &lt;=3.5s)</td>
                     <td>8,000 / 300</td>
-                    <td>Qwen3.8-27B · 1x H100 ($7.00/hr)</td>
+                    <td>Qwen3.8-27B on 1x H100 ($7.00/hr)</td>
                     <td>$9.60</td>
-                    <td class="ls-win">$4.57*</td>
-                    <td>Conditional win (6% retry, 8% fallback); watch faithfulness.</td>
+                    <td class="ls-win">$4.57</td>
+                    <td>Conditional win (assumes 6% retry and 8% fallback); watch hallucination rate.</td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
-            <h3 style="margin-top: 32px;">Interactive Databricks serving cost and break-even explorer</h3>
+            <h3 style="margin-top: 32px;">Test your own Databricks serving assumptions</h3>
             <p>
-              All H100 throughput values are labeled engineering estimates. Adjust utilization,
-              verbosity multiplier, aggregate throughput, and fallback rate below to stress-test the
-              exact formula:{' '}
-              <code>(Hourly GPU * 1,000 / Effective req/hr) * (1 + Retry%) + (Fallback% * 1,000 * $Fallback)</code>.
+              You do not have to trust estimates when both models share the same $7.00 per hour H100
+              endpoint. Under equal fallback rates, Inkling 2 Mini beats your baseline whenever its
+              throughput speedup exceeds its output verbosity increase times its retry ratio. Move
+              the sliders below to see where the break even point sits for your traffic.
             </p>
 
             <DatabricksCostExplorer client:visible />
           </div>
         </section>
 
-        <section class="ls-band" id="matrix" data-readout="Pilot gate · Matrix">
+        <section class="ls-band" id="matrix" data-readout="Enterprise matrix and pilot">
           <div class="ls-wrap">
-            <h2>Enterprise use-case matrix and pilot recommendation</h2>
+            <h2>Comparing Inkling 2 Mini, Inkling 2 Small, and Qwen across six workloads</h2>
             <p class="ls-prose-col">
-              Separate <strong>Inkling 2 Mini</strong> (26.4B total / 5.4B effective active, looped,
-              fits on 1x H100 Custom LLM Serving) from its non-looped sibling{' '}
+              Keep Thinking Machines' two open checkpoints distinct when planning Databricks
+              deployments. Inkling 2 Mini (26.4B total, 5.4B active, looped) fits on one 80 GB H100
+              inside Custom LLM Serving. Its larger non looped sibling,{' '}
               <a
                 href="https://vllm.ai/blog/2026-11-12-inkling2-small"
                 target="_blank"
@@ -514,7 +574,8 @@ print(resp.choices[0].message.content)`;
               >
                 Inkling 2 Small
               </a>{' '}
-              (594B total / 17B active, multi-GPU AIR or External API).
+              (594B total, 17B active, Artificial Analysis Index 31), exceeds the one GPU Custom LLM
+              Serving limit and belongs on multi GPU AI Runtime batch jobs or External APIs.
             </p>
 
             <div class="ls-table-wrap">
@@ -525,71 +586,76 @@ print(resp.choices[0].message.content)`;
                     <th>Recommended Inkling tier</th>
                     <th>Qwen baseline</th>
                     <th>Databricks serving path</th>
-                    <th>Expected winner and gate</th>
+                    <th>Expected winner and check</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td>Messy PDF and invoice extraction</td>
-                    <td>Inkling 2 Mini (looped, 23-L ViT)</td>
-                    <td>Qwen3.8-27B / Qwen3.6-35B-A3B</td>
+                    <td>Inkling 2 Mini (23 layer vision)</td>
+                    <td>Qwen3.8-27B or Qwen3.6-35B-A3B</td>
                     <td>Custom LLM Serving <code>GPU_XLARGE</code> (1x H100)</td>
-                    <td><span class="ls-win">Inkling 2 Mini</span> · field F1 &gt;=95%</td>
+                    <td><span class="ls-win">Inkling 2 Mini</span>, field F1 &gt;=95%</td>
                   </tr>
                   <tr>
                     <td>Agentic code triage and patching</td>
                     <td>Inkling 2 Mini or Small (monorepos)</td>
                     <td>Qwen3.8-27B</td>
-                    <td>Mini: 1x H100 Serving · Small: 8x H100 AIR</td>
-                    <td><span class="ls-win">Inkling 2 Mini / Small</span> · unit tests &gt;=75%</td>
+                    <td>Mini on 1x H100 Serving, Small on 8x H100 AIR</td>
+                    <td><span class="ls-win">Inkling 2 Mini or Small</span>, unit tests &gt;=75%</td>
                   </tr>
                   <tr>
-                    <td>Long-context policy Q&amp;A</td>
-                    <td>Inkling 2 Mini (&lt;=262K on H100)</td>
+                    <td>Long context policy Q&amp;A</td>
+                    <td>Inkling 2 Mini (up to 262K on H100)</td>
                     <td>Qwen3.8-27B (256K DeltaNet)</td>
                     <td>Custom LLM Serving <code>GPU_XLARGE</code> (1x H100)</td>
-                    <td>Conditional · grounded &gt;=92% plus trap check</td>
+                    <td>Conditional, grounded &gt;=92% plus unanswerable trap</td>
                   </tr>
                   <tr>
-                    <td>High-stakes finance and tool ops</td>
-                    <td>Inkling 2 Small (594B / 17B active)</td>
+                    <td>High stakes finance and tool workflows</td>
+                    <td>Inkling 2 Small (594B, 17B active)</td>
                     <td>Qwen3.8-27B or Frontier External</td>
-                    <td>Unity Gateway API or multi-GPU AIR batch</td>
-                    <td><span class="ls-win">Inkling 2 Small</span> (closes AutomationBench gap)</td>
+                    <td>Unity Gateway API or multi GPU AIR batch</td>
+                    <td><span class="ls-win">Inkling 2 Small</span>, closes Mini's AutomationBench gap</td>
                   </tr>
                   <tr>
                     <td>Support ticket routing (control)</td>
-                    <td>None (over-provisioned on H100)</td>
+                    <td>None (over provisioned on H100)</td>
                     <td>Qwen3.5-4B (1x A10G, $1.40/hr)</td>
                     <td>Baseline <code>GPU_MEDIUM</code> (1x A10G)</td>
-                    <td><span class="ls-lose">Qwen3.5-4B wins</span> · proves A10G floor</td>
+                    <td><span class="ls-lose">Qwen3.5-4B wins</span>, proves A10G cost floor</td>
                   </tr>
                   <tr>
-                    <td>Batch Lakehouse enrichment</td>
-                    <td>Inkling 2 Mini (1x H100/worker)</td>
+                    <td>Batch Lakehouse document enrichment</td>
+                    <td>Inkling 2 Mini (1x H100 per worker)</td>
                     <td>Qwen3.6-35B-A3B (MoE)</td>
-                    <td>AIR Custom Docker + Ray Data</td>
-                    <td><span class="ls-win">Inkling 2 Mini</span> (removes idle H100 tax)</td>
+                    <td>AIR Custom Docker plus Ray Data</td>
+                    <td><span class="ls-win">Inkling 2 Mini</span>, removes idle H100 billing</td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
             <div class="ls-prose-col">
-              <div class="ls-field-note">
-                <h3>Rollout gate for a two-week Databricks shadow pilot</h3>
-                <p>
-                  Start with messy PDF and invoice extraction using <code>reasoning_effort="low"</code>{' '}
-                  and a strict <code>max_tokens</code> cap. Promote to production only if Inkling 2
-                  Mini clears <strong>&gt;= 95% field-level F1</strong>,{' '}
-                  <strong>p95 latency &lt;= 4.0s</strong>, <strong>fallback rate &lt;= 5%</strong>,
-                  and a measured <strong>&gt;= 35% cost drop per 1,000 qualifying extractions</strong>.
-                </p>
-              </div>
+              <h3>What to pilot first and how to decide rollout</h3>
+              <p>
+                Start with complex PDF and invoice extraction in a two week shadow pilot. That
+                workload uses Inkling 2 Mini's native vision encoder and 92.8% OmniDocBench v1.6
+                accuracy while replacing a 27B dense model that already requires an H100. Run the
+                endpoint with <code>reasoning_effort="low"</code> and a strict{' '}
+                <code>max_tokens</code> cap to guard against repetitive reasoning loops noted in the
+                model card.
+              </p>
+              <p>
+                Promote Inkling 2 Mini to production traffic only if it clears all four gates on 500
+                historical documents: field level F1 of at least 95%, p95 latency at or below 4.0
+                seconds, fallback rate at or below 5%, and a measured cost drop of at least 35% per
+                1,000 qualifying extractions at realistic off peak utilization.
+              </p>
 
               <div class="ls-series-nav">
-                <a href="/blog/looped-transformers-part-1/">← Previous: Part 1, Architecture breakdown</a>
-                <a href="/#writing-title">Back to field index →</a>
+                <a href="/blog/looped-transformers-part-1/">← Previous, Part 1 architecture breakdown</a>
+                <a href="/#writing-title">Back to all articles →</a>
               </div>
 
               <h3>Sources</h3>
@@ -672,7 +738,7 @@ print(resp.choices[0].message.content)`;
                   >
                     Inkling 2 Mini Evaluation
                   </a>
-                  ; Goodfire (Nov 20, 2026).{' '}
+                  . Goodfire (Nov 20, 2026).{' '}
                   <a
                     href="https://www.goodfire.com/research/interpreting-inkling-2-mini/"
                     target="_blank"
@@ -717,7 +783,7 @@ print(resp.choices[0].message.content)`;
 
       <footer class="ls-footer">
         <div class="ls-footer-inner">
-          <span>© 2026 Praneeth Paikray · Looped Transformers Field Monograph, Part 2 of 2</span>
+          <span>© 2026 Praneeth Paikray · Looped transformers series, Part 2 of 2</span>
           <nav aria-label="Elsewhere">
             <a href="#top">Return to top</a>
             <a href="https://github.com/Praneeth16">GitHub</a>

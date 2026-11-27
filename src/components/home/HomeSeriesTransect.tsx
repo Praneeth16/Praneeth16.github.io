@@ -16,34 +16,34 @@ const SERIES_DATA: Record<
   }
 > = {
   part1: {
-    heading: 'Reusing a Transformer block without cutting the work',
+    heading: 'How looped transformers reuse weights without skipping work',
     summary:
-      'Traces how Transformers evolved from Vaswani 2017 and ALBERT to modern prelude-core-coda looped MoE architectures, what stays fixed versus what evolves across passes, and how Goodfire uncovered the d_2027 cross-loop signal.',
+      'This first article walks through how a standard transformer runs, why researchers started reusing middle layers across passes, and what changes inside the model on each pass. It ends with the memory and bandwidth math that decides whether looping saves money.',
     href: '/blog/looped-transformers-part-1/',
-    cta: 'Read Part 1: Architecture breakdown',
+    cta: 'Read Part 1, architecture breakdown',
     specs: [
-      ['Core architecture', '6 prelude + 12 core (x3) + 6 coda'],
-      ['Interactive tools', 'Tap-to-inspect diagram + 4-stage stepper'],
-      ['Systems insight', '75% smaller weight memory, 1x compute'],
+      ['Core structure', '6 prelude layers, 12 looped layers run 3 times, 6 coda layers'],
+      ['Interactive diagrams', 'Clickable loop diagram and four architecture steppers'],
+      ['Main trade off', 'Smaller weight memory with the same number of layer runs'],
     ],
     plate: '/art/part1-plate-loop.jpg',
     plateAlt:
-      'Ink and watercolor monograph plate comparing Dense stacked stone, Sparse MoE drawers, and a compact looped gyroscope',
+      'Ink and watercolor diagram comparing dense stacked blocks, sparse mixture of experts routing, and a compact looped core',
   },
   part2: {
     heading: 'Running Inkling 2 Mini on Databricks AI Runtime',
     summary:
-      'A standalone enterprise field guide: verifying Thinking Machines Lab Inkling 2 Mini, tracing its 24-to-48 forward pass, deploying on Databricks Custom LLM Serving (GPU_XLARGE), and testing break-even H100 economics.',
+      'The second article takes Thinking Machines Lab Inkling 2 Mini from a single forward pass to a running Databricks endpoint. It covers the AI Runtime notebook setup, Custom LLM Serving on one H100 GPU, and a calculator for comparing cost per thousand requests.',
     href: '/blog/looped-transformers-part-2/',
-    cta: 'Read Part 2: Databricks AIR field guide',
+    cta: 'Read Part 2, Databricks field guide',
     specs: [
-      ['Databricks runtime', 'AIR Standard v6, 1x H100 (80 GB, $7.00/hr)'],
-      ['Interactive tools', '48-visit layer sweep + live H100 cost model'],
-      ['First pilot verdict', 'PDF/invoice extraction (-50% to -63% cost)'],
+      ['Databricks hardware', 'AI Runtime Standard v6 on one H100 GPU ($7.00 per hour)'],
+      ['Interactive tools', '48 layer sweep visualizer and live H100 cost calculator'],
+      ['Best first pilot', 'Complex PDF and invoice extraction (50% to 63% lower cost)'],
     ],
     plate: '/art/part2-plate-night.jpg',
     plateAlt:
-      'Nocturnal brass and cobalt scientific balance weighing a dense glass tower against a compact looped crystal prism',
+      'Nocturnal brass and cobalt scale comparing a tall stack of dense layers against a compact looped crystal core',
   },
 };
 
@@ -54,7 +54,7 @@ export default function HomeSeriesTransect() {
   return (
     <div className="hm-transect-wrap">
       <div className="hm-transect-head">
-        <h2 id="series-heading">Looped Transformers: two-part field guide</h2>
+        <h2 id="series-heading">Looped transformers in two parts</h2>
         <SegmentedControl
           aria-label="Choose series part"
           value={tab}
@@ -63,8 +63,8 @@ export default function HomeSeriesTransect() {
           }}
           className="hm-seg"
         >
-          <SegmentedControlItem value="part1">Part 1: Architecture</SegmentedControlItem>
-          <SegmentedControlItem value="part2">Part 2: Databricks AIR</SegmentedControlItem>
+          <SegmentedControlItem value="part1">Part 1, architecture</SegmentedControlItem>
+          <SegmentedControlItem value="part2">Part 2, Databricks AIR</SegmentedControlItem>
         </SegmentedControl>
       </div>
 

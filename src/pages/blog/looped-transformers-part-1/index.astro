@@ -3,9 +3,9 @@ import '../../../styles/looped-series.css';
 import InteractiveLoopPlate from '../../../components/looped/InteractiveLoopPlate';
 import Part1EvolutionStepper from '../../../components/looped/Part1EvolutionStepper';
 
-const title = 'Looped Transformers, Part 1: Reusing weights without skipping the work';
+const title = 'Looped transformers, part 1, reusing weights without skipping the work';
 const description =
-  'An illustrated field monograph on Looped Transformers: from Vaswani 2017 and ALBERT to looped MoE cores, Goodfire d_2027 interpretability, and GPU roofline economics.';
+  'A plain English breakdown of looped transformers, from how a standard layer works to why modern models reuse middle layers, what Goodfire found inside Inkling 2 Mini, and what decides GPU serving cost.';
 const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
 ---
 
@@ -34,70 +34,99 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
           <nav class="ls-nav" aria-label="Series navigation">
             <a href="/blog/looped-transformers-part-1/" aria-current="page">Part 1</a>
             <a href="/blog/looped-transformers-part-2/">Part 2</a>
-            <a href="/#writing-title">Field index</a>
+            <a href="/#writing-title">Articles</a>
           </nav>
-          <span class="ls-readout" id="ls-readout">Part 1 · Architecture</span>
+          <span class="ls-readout" id="ls-readout">Part 1, architecture</span>
         </div>
       </header>
 
       <section
         class="ls-hero"
         style="background-image: url('/art/part1-hero.jpg');"
-        data-readout="Part 1 · Architecture"
+        data-readout="Part 1, architecture"
         aria-labelledby="p1-title"
       >
         <div class="ls-hero-inner">
           <div class="ls-hero-copy">
-            <h1 id="p1-title">Reusing a Transformer block without cutting the work</h1>
+            <h1 id="p1-title">Reusing a transformer block without cutting the work</h1>
             <p>
-              How language models moved from fixed stacks of unique layers to depth-looped
-              Mixture-of-Experts cores, and why parameter count never predicts serving cost.
+              How looped transformers run the same middle layers more than once per token, what
+              changes on every pass, and why parameter count alone never predicts serving cost.
             </p>
-            <a class="ls-hero-btn" href="#opening">Begin reading</a>
+            <a class="ls-hero-btn" href="#opening">Start reading</a>
           </div>
         </div>
       </section>
 
       <main>
-        <section class="ls-band" id="opening" data-readout="Prelude · Direct answer">
+        <section class="ls-band" id="opening" data-readout="How looping works">
           <div class="ls-wrap ls-split-intro">
             <div>
-              <h2>One unfinished sentence, two ways to compute the next word</h2>
+              <h2>One unfinished sentence and two ways to predict the next word</h2>
               <p class="ls-dropcap">
-                A Transformer is a stack of layers. Hand two language models the exact same
-                unfinished line from an incident report: "The database replica fell behind because
-                the primary node [next token?]." Both models run four Transformer blocks before
-                guessing <code>stalled</code>. Model A routes through four distinct blocks with four
-                separate weight banks. Model B routes through one shared block four times in a row.
+                Give two language models the same unfinished sentence from an incident report. "The
+                database replica fell behind because the primary node [next word?]." Both models
+                have to turn those ten words into a guess for the next word, e.g.,{' '}
+                <code>stalled</code> or <code>restarted</code>. Both models run four transformer
+                blocks from start to finish before making that guess.
               </p>
               <p>
-                When a Transformer sends its hidden state through the same block again, the{' '}
-                <strong>weights stay fixed</strong> while the{' '}
-                <strong>hidden state, attention focus, and KV cache slots evolve</strong>. You cut
-                disk and VRAM weight memory dramatically, yet every pass still executes sequentially.
-                Latency and serving cost only drop when weight-loading bandwidth, GPU tier size, or
-                output token length shrinks enough to pay for the extra passes.
+                The only difference between them is whether those four blocks store separate weights
+                or share one set of weights. Model A uses four distinct blocks, so each block has
+                its own learned numbers. Model B uses a single shared block and feeds its output
+                back into that same block four times in a row.
+              </p>
+              <p>
+                On paper, Model B stores one quarter as many block parameters as Model A. That makes
+                Model B much smaller on disk and in GPU memory. Even so, both models still run four
+                sequential passes before they output a single word. When a model loops through a
+                shared block, the weights stay fixed, while the hidden state, the attention focus,
+                and the cached keys and values change on every pass.
+              </p>
+
+              <h3>What happens inside one transformer block</h3>
+              <p>
+                To see why a model can feed its output right back into the same block, it helps to
+                look at what one standard block does. Before the first block runs, a tokenizer
+                splits the text into small pieces called tokens and looks up a list of numbers for
+                each token. That list of numbers is called the hidden state.
+              </p>
+              <p>
+                Each block updates the hidden state in two steps. First, self attention lets every
+                token pull numbers from earlier tokens so <code>primary node</code> can draw context
+                from <code>database replica</code> and <code>fell behind</code>. To do that, the
+                block builds three vectors for each token called a query, a key, and a value. It
+                scores each query against earlier keys and takes a weighted sum of the values.
+                Serving engines save those keys and values in GPU memory, called the KV cache, so
+                they do not have to recompute them when generating later tokens.
+              </p>
+              <p>
+                Second, a feed forward network transforms each token's numbers on its own. After
+                both steps, a residual connection adds the new numbers back onto the existing hidden
+                state instead of overwriting it. Because the output has the exact same dimensions as
+                the input, a looped model can pass that output right back into the same block
+                without any shape conversion.
               </p>
             </div>
 
-            <aside class="ls-params" aria-label="Part 1 monograph parameters">
-              <h3>Monograph parameters</h3>
+            <aside class="ls-params" aria-label="Article summary">
+              <h3>Article summary</h3>
               <dl class="ls-kv-rows">
                 <div>
-                  <dt>Series position</dt>
-                  <dd>Part 1 of 2 (Breakdown)</dd>
+                  <dt>Series</dt>
+                  <dd>Part 1 of 2, architecture</dd>
                 </div>
                 <div>
                   <dt>Published</dt>
                   <dd><time datetime="2026-11-27">27 Nov 2026</time></dd>
                 </div>
                 <div>
-                  <dt>Reference model</dt>
-                  <dd>Inkling 2 Mini (24 to 48)</dd>
+                  <dt>Example model</dt>
+                  <dd>Inkling 2 Mini (24 to 48 layers)</dd>
                 </div>
                 <div>
-                  <dt>Companion guide</dt>
-                  <dd><a href="/blog/looped-transformers-part-2/">Part 2: Databricks AIR</a></dd>
+                  <dt>Next part</dt>
+                  <dd><a href="/blog/looped-transformers-part-2/">Part 2, Databricks AIR</a></dd>
                 </div>
               </dl>
             </aside>
@@ -107,16 +136,25 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
         <section
           class="ls-band ls-band-tint"
           id="loop-plate"
-          data-readout="Interactive plate · Loop Core"
+          data-readout="Interactive loop diagram"
           aria-labelledby="plate-title"
         >
           <div class="ls-wrap">
-            <h2 id="plate-title">Inside a Looped Transformer, read bottom to top</h2>
+            <h2 id="plate-title">Why modern models loop only the middle layers</h2>
             <p class="ls-prose-col">
-              Modern production looped models do not loop every layer blindly. They keep a unique
-              prelude at the bottom and a unique coda at the top, repeating only the middle core
-              through a learned cross-pass gate <code>g</code>. Click any block below to inspect
-              what stays fixed and what changes on every pass.
+              Early research models shared weights across every single layer, from the very first
+              layer to the very last one. That hurt accuracy because the first few layers convert
+              raw tokens into internal representations, and the last few layers convert those
+              representations back into word probabilities. Modern looped models keep a unique
+              prelude at the bottom and a unique coda at the top, and loop only the middle block.
+            </p>
+            <p class="ls-prose-col">
+              Thinking Machines Lab tested this directly while building Inkling 2 Mini. The model
+              runs its first 6 layers once, its middle 12 layers three times, and its last 6 layers
+              once, giving 48 layer applications from 24 stored layers. When the team tried looping
+              the last 12 layers instead of the middle 12, looping the middle won on 27 of 28
+              evaluations. Click any block in the diagram below to see what stays fixed and what
+              changes across passes.
             </p>
             <InteractiveLoopPlate client:visible />
           </div>
@@ -125,12 +163,12 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
         <section
           class="ls-band"
           id="specimen-comparison"
-          data-readout="Three scaling paradigms"
+          data-readout="Dense, MoE, and looped MoE"
           aria-labelledby="specimen-title"
         >
           <div class="ls-wrap ls-specimen-spread">
             <div>
-              <h2 id="specimen-title">Dense stacks, Sparse MoE, and Looped MoE cores</h2>
+              <h2 id="specimen-title">How sparse mixture of experts pairs with looping</h2>
               <dl class="ls-specimen-meta">
                 <div>
                   <dt>Dense (Qwen3.8-27B)</dt>
@@ -142,25 +180,29 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
                 </div>
                 <div>
                   <dt>Looped MoE (Inkling 2 Mini)</dt>
-                  <dd>26.4B stored, 5.4B eff. active</dd>
+                  <dd>26.4B stored, 5.4B active across 3 passes</dd>
                 </div>
                 <div>
-                  <dt>Logical depth gain</dt>
-                  <dd>24 physical to 48 logical visits</dd>
+                  <dt>Layer applications</dt>
+                  <dd>24 stored layers, 48 logical runs</dd>
                 </div>
               </dl>
 
               <p>
-                In a <strong>Dense</strong> Transformer, every single token activates 100% of
-                feed-forward parameters on every floor. In a <strong>Sparse Mixture-of-Experts</strong>{' '}
-                model, each layer houses dozens or hundreds of specialist mini-networks, and a
-                router dispatches each token to only a top-k slice (such as 8 of 128). You gain huge
-                stored capacity while paying compute for a narrow active slice.
+                Production looped models rarely loop a dense layer. Instead, they combine looping
+                with a sparse mixture of experts, or MoE. The two designs solve different halves of
+                the scaling problem.
               </p>
               <p>
-                <strong>Looped Sparse MoE</strong> pairs the two orthogonal levers. MoE decouples
-                stored knowledge from FLOPs per layer, while depth looping decouples stored layer
-                count from sequential reasoning depth. In{' '}
+                In a dense model, every token runs through every weight in the feed forward network
+                on every layer. In a sparse MoE model, each layer splits its feed forward network
+                into many smaller subnetworks called experts, and a small router sends each token to
+                only a few of them (e.g., 8 out of 128). You store a large pool of specialized
+                weights in memory while doing only a small slice of math per token.
+              </p>
+              <p>
+                Adding looping on top of sparse MoE lets you keep the stored checkpoint compact
+                while still giving each token deep sequential computation. In{' '}
                 <a
                   href="https://thinkingmachines.ai/news/inkling-2-mini/"
                   target="_blank"
@@ -168,17 +210,19 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
                 >
                   Inkling 2 Mini
                 </a>
-                , 6 prelude layers run once, 12 MoE core layers run three times, and 6 coda layers
-                run once, reaching 48 logical visits inside a ~20 GB Apache 2.0 checkpoint.
+                , 26.4B total parameters narrow down to 3.4B unique active parameters per pass.
+                Running the middle 12 MoE layers three times brings the work per token to 5.4B
+                effective active parameters inside a checkpoint of about 20 GB.
               </p>
 
               <div class="ls-field-note">
-                <h3>Why loop the middle rather than the whole stack?</h3>
+                <h3>How passes talk to each other</h3>
                 <p>
-                  Early layers translate raw tokens into internal geometry; final layers project
-                  back toward vocabulary logits. Thinking Machines tested looping the middle 12
-                  layers against looping the final 12 layers: looping the middle won on 27 of 28
-                  evaluations (1.51 to 1.91x compute-equivalent gain).
+                  In a naive loop, the raw output of pass 1 goes straight into pass 2, which can
+                  cause the original input representation to drift. Inkling 2 Mini starts every pass
+                  from the prelude output and uses a learned gate to mix in a message from the
+                  previous pass. During early training, that gate starts closed so the model trains
+                  like a normal stack before learning to pass information across loops.
                 </p>
               </div>
             </div>
@@ -186,14 +230,14 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
             <figure class="ls-plate-frame">
               <img
                 src="/art/part1-plate-loop.jpg"
-                alt="Scientific monograph plate comparing a dense stacked stone monolith, a Sparse MoE brass drawer cabinet with three illuminated drawers, and a compact Looped MoE brass-and-cobalt gyroscope"
+                alt="Illustration comparing three transformer designs: a dense stack where every weight runs, a sparse MoE cabinet where only a few experts activate, and a looped core cycling three times"
                 loading="lazy"
               />
               <figcaption>
-                <strong>Architecture specimen plate.</strong> Left: Dense stacked monolith (100% of
-                weights active every layer). Center: Sparse MoE cabinet (only top-k specialist
-                drawers fire per token). Right: Looped MoE gyroscope (one compact core cycled three
-                times per token).
+                Three ways to scale a transformer. Left, a dense stack where every parameter fires
+                on every layer. Center, a sparse MoE layer where the router activates only a few
+                experts per token. Right, a looped MoE core that runs the same middle layers three
+                times per token.
               </figcaption>
             </figure>
           </div>
@@ -202,48 +246,68 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
         <section
           class="ls-band ls-band-tint"
           id="evolution"
-          data-readout="Evolution · 2017 to 2026"
+          data-readout="Architecture history, 2017 to 2026"
           aria-labelledby="evo-title"
         >
           <div class="ls-wrap">
-            <h2 id="evo-title">Four architectural turns from Vaswani 2017 to weight reuse</h2>
+            <h2 id="evo-title">How transformers moved from fixed stacks to looped cores</h2>
             <p class="ls-prose-col">
-              Step through the original 12-layer encoder-decoder, the divergence of BERT, GPT-2,
-              and T5 attention masks, Universal Transformer's per-token Adaptive Computation Time
-              (ACT), and ALBERT's 12x fixed weight sharing.
+              Weight reuse did not start in 2026. The idea grew out of four clear steps over nearly
+              a decade of architecture research. You can step through each stage in the interactive
+              diagram below.
             </p>
 
             <Part1EvolutionStepper client:visible />
 
             <div class="ls-two-col-prose">
               <div>
-                <h3>Universal Transformer (2018) and ALBERT (2019)</h3>
+                <h3>From Vaswani 2017 to Universal Transformer and ALBERT</h3>
                 <p>
+                  The original 2017 Transformer (Vaswani et al.) stacked 6 unique encoder layers and
+                  6 unique decoder layers. Soon after, the design split into three branches. BERT
+                  kept the encoder for search and classification, T5 kept both halves, and GPT-2
+                  kept only the causal decoder. The decoder stack became standard for general
+                  language models because one uniform stack handles next token prediction and KV
+                  caching cleanly.
+                </p>
+                <p>
+                  In 2018, Dehghani et al. introduced the{' '}
                   <a href="https://arxiv.org/abs/1807.03819" target="_blank" rel="noopener noreferrer">
                     Universal Transformer
-                  </a>{' '}
-                  (Dehghani et al., 2018) proved depth recurrence works and added +0.9 BLEU on
-                  WMT14, though per-token dynamic halting complicates GPU batching.{' '}
+                  </a>
+                  , which looped one shared block and let each token stop early when ready. It
+                  gained 0.9 BLEU on WMT14 translation, though stopping tokens at uneven depths
+                  makes GPU batching difficult. A year later,{' '}
                   <a href="https://arxiv.org/abs/1909.11942" target="_blank" rel="noopener noreferrer">
                     ALBERT
                   </a>{' '}
-                  (Lan et al., 2019) kept fixed depth with 12x cross-layer sharing and proved the
-                  fundamental systems law: sharing weights slashes VRAM without reducing FLOPs.
+                  (Lan et al., 2019) kept a fixed 12 pass depth with one shared layer. ALBERT shrank
+                  parameter counts sharply and established the main systems lesson. Sharing weights
+                  saves memory, yet compute stays unchanged because all 12 passes still run.
                 </p>
               </div>
               <div>
-                <h3>Huginn-3.5B, Ouro, and Inkling 2 Mini (2025 to 2026)</h3>
+                <h3>Modern looped language models in 2025 and 2026</h3>
                 <p>
+                  Two research models revived looped transformers for modern causal language models
+                  by keeping the prelude and coda unshared.{' '}
                   <a href="https://arxiv.org/abs/2502.05171" target="_blank" rel="noopener noreferrer">
                     Huginn-3.5B
                   </a>{' '}
-                  and{' '}
+                  (Geiping et al., 2025) showed that unrolling a recurrent core to 32 steps raised
+                  GSM8K math accuracy roughly five times over a matched fixed depth baseline.{' '}
                   <a href="https://arxiv.org/abs/2510.25741" target="_blank" rel="noopener noreferrer">
                     Ouro
                   </a>{' '}
-                  introduced the prelude-core-coda sandwich so input and output layers stay
-                  specialized while the core iterates in latent space. Inkling 2 Mini brought that
-                  pattern into a multimodal NVFP4/MXFP8 MoE ready for single-GPU serving.
+                  (Zhu et al., 2025) trained 1.4B and 2.6B looped models that matched 12B non looped
+                  dense models.
+                </p>
+                <p>
+                  In November 2026, Thinking Machines Lab shipped Inkling 2 Mini with a fixed 3 pass
+                  loop core for production serving, alongside a separate research checkpoint (
+                  <code>TML-d24-varloop-research</code>) that lets you vary the pass count at test
+                  time. Fixed passes keep serving latency and CUDA graphs predictable, while
+                  variable passes let researchers test how accuracy changes as depth increases.
                 </p>
               </div>
             </div>
@@ -253,112 +317,125 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
         <section
           class="ls-band-night"
           id="night-mechanics"
-          data-readout="Night plate · d_2027 & HBM"
+          data-readout="Inside the loop and GPU math"
           data-night="true"
           aria-labelledby="night-title"
         >
           <div class="ls-wrap">
-            <h2 id="night-title">Inside the dark loop: coordinate d_2027 and GPU memory bandwidth</h2>
+            <h2 id="night-title">What happens inside the passes, and why memory bandwidth decides speed</h2>
             <dl class="ls-night-meta">
               <div>
                 <dt>Learned readers</dt>
-                <dd>104 vectors (56 depth + 48 loop)</dd>
+                <dd>104 vectors (56 depth, 48 across passes)</dd>
               </div>
               <div>
-                <dt>Beacon coordinate</dt>
-                <dd>d_2027 (+32.4 RMS, ~46% norm)</dd>
+                <dt>Key coordinate</dt>
+                <dd>d_2027 (+32.4 RMS on passes 1 and 2)</dd>
               </div>
               <div>
-                <dt>Layer notation</dt>
-                <dd>0-indexed L17 (Goodfire L18)</dd>
+                <dt>Layer numbering</dt>
+                <dd>Layer 17 in 0 based index (Goodfire L18)</dd>
               </div>
               <div>
-                <dt>Toy weight savings</dt>
-                <dd>75% less VRAM, 1x compute</dd>
+                <dt>Toy weight math</dt>
+                <dd>400M down to 100M, still 4 runs</dd>
               </div>
             </dl>
 
             <figure class="ls-plate-frame">
               <img
                 src="/art/part1-plate-night.jpg"
-                alt="Nocturnal scientific monograph plate showing three translucent crystal prism rings linked by cobalt light filaments with a golden-amber beacon pulse between passes one and two and a cool dissolution wave exiting pass three"
+                alt="Nocturnal illustration showing three crystal rings representing three loop passes with a bright amber signal pulsing between pass 1 and pass 2 and fading after pass 3"
                 loading="lazy"
               />
               <figcaption>
-                <strong>Cross-loop signaling plate.</strong> Inspired by{' '}
+                Summary of{' '}
                 <a
                   href="https://www.goodfire.com/research/interpreting-inkling-2-mini/"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Goodfire's mechanistic study of Inkling 2 Mini
+                  Goodfire's interpretability study of Inkling 2 Mini
                 </a>{' '}
-                (Lee et al., Nov 2026): coordinate <code>d_2027</code> pulses sharply positive at
-                the end of Block 3 on Loops 1 and 2 to anchor cross-loop attention, then fires a
-                negative cleanup spike on Loop 3 once no further passes remain.
+                (Lee et al., Nov 2026). On passes 1 and 2, coordinate <code>d_2027</code> spikes
+                strongly positive at the end of Block 3 so the next pass attends to Block 3. On pass
+                3, the model writes a negative value to clear the signal before exiting to the coda.
               </figcaption>
             </figure>
 
             <div class="ls-two-col-prose">
               <div>
-                <h3>What Goodfire uncovered inside the passes</h3>
+                <h3>What Goodfire found inside Inkling 2 Mini</h3>
                 <p>
-                  Instead of adding every layer into one cumulative highway, Inkling 2 Mini resets a
-                  running sum per 6-layer block and uses <strong>104 learned reader vectors</strong>{' '}
-                  to pull weighted mixes from earlier blocks and the prior loop. At the final layer
-                  of Block 3 (<strong>0-indexed Layer 17</strong>, written as Layer 18 in Goodfire's
-                  1-indexed notation), a single coordinate (<code>d_2027</code> out of 2,304) acts
-                  as a cross-loop traffic light, tagging Block 3 for the next pass and cleaning
-                  itself up on the final loop.
+                  When Goodfire researchers inspected Inkling 2 Mini's weights and activations, they
+                  found that the model does not rely on one flat residual stream. Instead, it resets
+                  a local running sum every 6 layers and uses 104 learned reader vectors (56 across
+                  depth and 48 across passes) to pull weighted sums from earlier blocks and from the
+                  prior pass.
                 </p>
                 <p>
-                  Applying Block 4 (the coda) directly to Loop 1 or Loop 2 hidden states (
-                  <strong>Coda-Lens</strong>) decodes intermediate predictions cleanly, confirming
-                  that latent loop iterations remain inspectable before the final pass.
+                  They also found a striking coordination mechanism at the final layer of Block 3
+                  (layer 17 in 0 indexed numbering, which Goodfire calls layer 18). Out of 2,304
+                  hidden dimensions, a single coordinate named <code>d_2027</code> spikes to an
+                  average normalized value of +32.4 at the end of passes 1 and 2, accounting for
+                  about 46% of the vector's squared norm. Later passes use that signal to read from
+                  Block 3. At the end of pass 3, when no more passes remain, the same layer writes a
+                  large negative value to clear the signal. Running the coda directly on pass 1 or
+                  pass 2 hidden states also decoded coherent intermediate predictions.
                 </p>
               </div>
 
               <div>
-                <h3>Why stored parameters never equal serving cost</h3>
+                <h3>Why smaller parameter counts do not automatically cut cost</h3>
                 <p>
-                  In our 100M-per-block toy calculation, Model B cuts static block weights 4x (400M
-                  to 100M) while keeping block executions (4), sequential depth (4), and per-pass KV
-                  cache slots (4) unchanged. At batch size 1, decoding is memory-bandwidth bound:
-                  unless the shared block stays resident in on-chip L2 or SRAM, reading 100M weights
-                  four times still moves 400M weight reads across GPU HBM.
+                  Return to our toy comparison where one transformer block holds 100M parameters and
+                  takes 1 unit of compute. Model A stores 400M parameters across four blocks. Model
+                  B stores 100M parameters in one block and runs it four times. Model B cuts static
+                  weight memory by 75%, yet both models execute 4 sequential blocks, run 4 units of
+                  compute, and write 4 KV cache slots per token.
                 </p>
                 <p>
-                  Real serving savings only appear when looping shifts arithmetic intensity during
-                  batched serving, steps you down to a smaller GPU tier, or lets a 5.4B active MoE
-                  replace a 27B dense model on the same H100 without blowing up output token length.
+                  That leads directly to GPU memory bandwidth. When a server handles a single user
+                  request (batch size 1), decoding speed is limited by how fast the GPU can read
+                  model weights from high bandwidth memory (HBM) onto its compute cores. Unless the
+                  shared block stays inside fast on chip cache, reading 100M weights four times
+                  still transfers 400M weight reads across HBM. Looping saves money only when
+                  larger batches shift the GPU from memory bound to compute bound, when the smaller
+                  footprint lets you drop to fewer or cheaper GPUs, or when a 5.4B active looped MoE
+                  replaces a 27B dense model on the same GPU.
                 </p>
               </div>
             </div>
           </div>
         </section>
 
-        <section class="ls-band" id="bridge" data-readout="Bridge · Part 2">
+        <section class="ls-band" id="bridge" data-readout="Next, Part 2">
           <div class="ls-wrap ls-prose-col">
-            <h2>From architecture theory to Databricks production economics</h2>
+            <h2>Keep the two loops separate, then test on real hardware</h2>
+            <p>
+              Before moving to production deployment, keep two separate loops clear in your head.
+              The inner loop runs inside a single forward pass over continuous hidden states before
+              the model outputs a word. The outer autoregressive loop takes the emitted word,
+              appends it to the prompt, and starts a new forward pass to predict the next
+              word. A looped transformer runs the inner loop on every step of the outer loop.
+            </p>
             <blockquote>
               <p>
                 Parameter count tells you whether a model fits on the GPU. Effective active
-                parameters, KV cache, and tokens per solved task tell you what it costs to run.
+                parameters, KV cache memory, and output tokens per solved task tell you what it
+                costs to run.
               </p>
             </blockquote>
             <p>
-              Two distinct loops run simultaneously in every looped LLM: the{' '}
-              <strong>inner depth loop</strong> refining continuous hidden states before emitting
-              one token, and the <strong>outer autoregressive loop</strong> appending that token and
-              repeating the entire pass. In Part 2, we leave toy models behind and deploy Thinking
-              Machines Lab's <strong>Inkling 2 Mini</strong> on Databricks AI Runtime and Custom LLM
-              Serving to measure exactly which enterprise workloads come out ahead.
+              That sets up the practical question for Part 2.                   When you deploy a looped model on Databricks, which enterprise workloads come out
+                  cheaper? In Part 2, we take Inkling 2 Mini through Databricks AI Runtime, Custom
+                  LLM Serving on an H100 GPU, and a live cost calculator across four workloads.
             </p>
 
             <div class="ls-series-nav">
-              <a href="/#writing-title">← Back to field index</a>
+              <a href="/#writing-title">← Back to all articles</a>
               <a href="/blog/looped-transformers-part-2/">
-                Continue to Part 2: Databricks AIR field guide →
+                Continue to Part 2, running Inkling 2 Mini on Databricks AIR →
               </a>
             </div>
 
@@ -376,7 +453,7 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
                 <a href="https://arxiv.org/abs/1810.04805" target="_blank" rel="noopener noreferrer">
                   BERT
                 </a>
-                ; Radford, A. et al. (2019).{' '}
+                . Radford, A. et al. (2019).{' '}
                 <a
                   href="https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf"
                   target="_blank"
@@ -384,7 +461,7 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
                 >
                   GPT-2
                 </a>
-                ; Raffel, C. et al. (2019).{' '}
+                . Raffel, C. et al. (2019).{' '}
                 <a href="https://arxiv.org/abs/1910.10683" target="_blank" rel="noopener noreferrer">
                   T5
                 </a>
@@ -395,7 +472,7 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
                 <a href="https://arxiv.org/abs/1807.03819" target="_blank" rel="noopener noreferrer">
                   Universal Transformers
                 </a>
-                ; Lan, Z. et al. (2019).{' '}
+                . Lan, Z. et al. (2019).{' '}
                 <a href="https://arxiv.org/abs/1909.11942" target="_blank" rel="noopener noreferrer">
                   ALBERT
                 </a>
@@ -406,7 +483,7 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
                 <a href="https://arxiv.org/abs/2502.05171" target="_blank" rel="noopener noreferrer">
                   Huginn-3.5B
                 </a>
-                ; Zhu, R. et al. (2025).{' '}
+                . Zhu, R. et al. (2025).{' '}
                 <a href="https://arxiv.org/abs/2510.25741" target="_blank" rel="noopener noreferrer">
                   Ouro
                 </a>
@@ -449,7 +526,7 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
 
       <footer class="ls-footer">
         <div class="ls-footer-inner">
-          <span>© 2026 Praneeth Paikray · Looped Transformers Field Monograph, Part 1 of 2</span>
+          <span>© 2026 Praneeth Paikray · Looped transformers series, Part 1 of 2</span>
           <nav aria-label="Elsewhere">
             <a href="#top">Return to top</a>
             <a href="https://github.com/Praneeth16">GitHub</a>

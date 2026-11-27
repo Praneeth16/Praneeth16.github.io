@@ -22,10 +22,10 @@ test('InteractiveLoopPlate lets readers inspect blocks and switch pass phases', 
 test('HomeSeriesTransect switches between Part 1 and Part 2', async () => {
   const user = userEvent.setup();
   render(<HomeSeriesTransect />);
-  expect(screen.getByText(/Read Part 1: Architecture breakdown/i)).toBeTruthy();
+  expect(screen.getByText(/Read Part 1, architecture breakdown/i)).toBeTruthy();
 
-  await user.click(screen.getByRole('radio', { name: 'Part 2: Databricks AIR' }));
-  expect(screen.getByText(/Read Part 2: Databricks AIR field guide/i)).toBeTruthy();
+  await user.click(screen.getByRole('radio', { name: 'Part 2, Databricks AIR' }));
+  expect(screen.getByText(/Read Part 2, Databricks field guide/i)).toBeTruthy();
 });
 
 test('Part1EvolutionStepper switches modes via segmented control', async () => {

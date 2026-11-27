@@ -162,12 +162,14 @@ body:has(.home-monograph) {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(242, 247, 252, 0.88) 0%,
-    rgba(242, 247, 252, 0.62) 38%,
-    rgba(242, 247, 252, 0.0) 64%
-  );
+  background:
+    linear-gradient(180deg, rgba(244, 247, 251, 0.85) 0%, rgba(244, 247, 251, 0) 104px),
+    linear-gradient(
+      90deg,
+      rgba(242, 247, 252, 0.88) 0%,
+      rgba(242, 247, 252, 0.62) 38%,
+      rgba(242, 247, 252, 0.0) 64%
+    );
   pointer-events: none;
 }
 
