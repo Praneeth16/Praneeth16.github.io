@@ -287,12 +287,15 @@ print(resp.choices[0].message.content)`;
               weights. Every pass starts from the prelude output so the original prompt never gets
               overwritten. Starting on pass 2, each core layer merges a message from the previous
               pass into its four sublayer inputs (query, key, value, and feed forward, making 48
-              messages per token per pass) through a learned rank 64 gate. Every visit writes its
-              own KV cache and short convolution state, so the 24 physical layers maintain 48 KV
-              caches in GPU memory. Finally, layers 18 to 23 (the coda, with 8 bit MXFP8 experts on
-              layers 20 to 23) run once to predict the next token. A bundled 3 layer draft model
-              called DSpark (0.6 GB) can also tap visits 5, 23, 41, and 48 to draft up to 7
-              speculative tokens at a time.
+              messages per token per pass) through a learned rank 64 gate.               Every visit writes its own KV cache and short convolution state, so the 24 physical
+              layers maintain 48 KV caches in GPU memory. That design differs from Z.ai's GLM-5.4,
+              where the second pass reuses the first pass's KV cache and sparse attention indices
+              and keeps only a short sliding window of its own. Keeping 48 full caches makes
+              Inkling 2 Mini's per request memory grow with pass count, which caps long context
+              concurrency on an 80 GB H100. Finally, layers 18 to 23 (the coda, with 8 bit MXFP8
+              experts on layers 20 to 23) run once to predict the next token. A bundled 3 layer
+              draft model called DSpark (0.6 GB) can also tap visits 5, 23, 41, and 48 to draft up
+              to 7 speculative tokens at a time.
             </p>
 
             <Part2ArchitectureStepper client:visible />
@@ -325,12 +328,18 @@ print(resp.choices[0].message.content)`;
                 <p>
                   Benchmarks confirm what the loop buys and what it does not buy. On the variable
                   pass checkpoint, moving from 1 to 3 to 5 passes raised MRCR v2 long context recall
-                  from 27.2% to 89.2% to 92.1% and DeepSWE v1.1 from 0.7% to 47.4% to 48.2%. By
-                  contrast, memorized fact recall stayed flat. SimpleQA Verified hovered between
-                  6.3% and 7.3%, and AA-Omniscience non hallucination (63.4%) trailed dense
-                  Qwen3.8-27B (71.4%). Because intermediate checkpoints were not published, you
-                  cannot separate how much of the coding gain came from looping versus the 1T
-                  distillation and 2.2T reinforcement learning stages.
+                  from 27.2% to 89.2% to 92.1% and DeepSWE v1.1 from 0.7% to 47.4% to 48.2%. Extra
+                  passes also let the model write shorter reasoning text. On GPQA science questions,
+                  Inkling's variable loop checkpoint dropped from 3,703 written reasoning tokens at
+                  1 pass down to 1,731 tokens at 3 passes, and Z.ai reported 10% to 14% shorter
+                  outputs on GLM-5.4 because part of the work moved into the inner loop. Returns
+                  flatten once you pass the post training depth of 3 (Humanity's Last Exam moves
+                  only from 24.9 to 25.4 to 25.9 across 3, 4, and 5 passes). By contrast, memorized
+                  fact recall stayed flat. SimpleQA Verified hovered between 6.3% and 7.3%, and
+                  AA-Omniscience non hallucination (63.4%) trailed dense Qwen3.8-27B (71.4%).
+                  Because intermediate checkpoints were not published, you cannot separate how much
+                  of the coding gain came from looping versus the 1T distillation and 2.2T
+                  reinforcement learning stages.
                 </p>
               </div>
             </div>
@@ -551,9 +560,14 @@ print(resp.choices[0].message.content)`;
             <h3 style="margin-top: 32px;">Test your own Databricks serving assumptions</h3>
             <p>
               You do not have to trust estimates when both models share the same $7.00 per hour H100
-              endpoint. Under equal fallback rates, Inkling 2 Mini beats your baseline whenever its
-              throughput speedup exceeds its output verbosity increase times its retry ratio. Move
-              the sliders below to see where the break even point sits for your traffic.
+              endpoint. Measuring actual output tokens during a shadow pilot is essential because
+              two opposing forces act on token length. Moving reasoning into the inner loop can cut
+              written reasoning tokens sharply (from 3,703 down to 1,731 on GPQA at 3 passes), yet
+              post training style can still make a model write longer answers than a terse baseline
+              (Artificial Analysis observed 38% more output tokens on average). Under equal fallback
+              rates, Inkling 2 Mini beats your baseline whenever its throughput speedup exceeds its
+              output verbosity ratio times its retry ratio. Move the sliders below to check the
+              break even point for your traffic.
             </p>
 
             <DatabricksCostExplorer client:visible />
@@ -653,6 +667,23 @@ print(resp.choices[0].message.content)`;
                 1,000 qualifying extractions at realistic off peak utilization.
               </p>
 
+              <h3>Two open questions for production teams</h3>
+              <p>
+                Even after a successful pilot, two open engineering questions remain across the
+                industry. First, both Inkling 2 Mini and GLM-5.4 run a fixed number of passes on
+                every token so GPU batching stays uniform. Small gated models can already learn to
+                close their gate early on simple inputs and keep looping on hard inputs (as David
+                Louapre demonstrated), yet serving adaptive per token halting efficiently at large
+                batch sizes remains unsolved.
+              </p>
+              <p>
+                Second, moving computation out of visible chain of thought text and into inner
+                passes makes reasoning harder to inspect. Thinking Machines found no meaningful drop
+                in monitorability at Inkling 2 Mini's 3 pass scale, and Goodfire's coda lens decoded
+                intermediate loop states cleanly, yet regulated teams should keep evaluating
+                monitorability as future models add more passes.
+              </p>
+
               <div class="ls-series-nav">
                 <a href="/blog/looped-transformers-part-1/">← Previous, Part 1 architecture breakdown</a>
                 <a href="/#writing-title">Back to all articles →</a>
@@ -747,6 +778,17 @@ print(resp.choices[0].message.content)`;
                     Interpreting Inkling 2 Mini
                   </a>
                   .
+                </li>
+                <li>
+                  Louapre, D. (Nov 25, 2026).{' '}
+                  <a
+                    href="https://huggingface.co/spaces/dlouapre/looped-transformers"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Looped Transformers: Thinking twice with the same weights
+                  </a>
+                  . Hugging Face Spaces (including Inkling 2 Mini vs. Z.ai GLM-5.4 comparison).
                 </li>
                 <li>
                   Databricks Docs (Nov 2026).{' '}

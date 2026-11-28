@@ -79,9 +79,13 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
               <p>
                 On paper, Model B stores one quarter as many block parameters as Model A. That makes
                 Model B much smaller on disk and in GPU memory. Even so, both models still run four
-                sequential passes before they output a single word. When a model loops through a
-                shared block, the weights stay fixed, while the hidden state, the attention focus,
-                and the cached keys and values change on every pass.
+                sequential passes before they output a single word. A standard transformer ties two
+                different quantities together. Size is how many parameters you store in memory, and
+                depth is how many sequential layer steps each token goes through. A looped
+                transformer unties size from depth so you can run more sequential steps without
+                storing more layers. When a model loops through a shared block, the weights stay
+                fixed, while the hidden state, the attention focus, and the cached keys and values
+                change on every pass.
               </p>
 
               <h3>What happens inside one transformer block</h3>
@@ -216,13 +220,17 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
               </p>
 
               <div class="ls-field-note">
-                <h3>How passes talk to each other</h3>
+                <h3>Why looped models need a gate between passes</h3>
                 <p>
-                  In a naive loop, the raw output of pass 1 goes straight into pass 2, which can
-                  cause the original input representation to drift. Inkling 2 Mini starts every pass
-                  from the prelude output and uses a learned gate to mix in a message from the
-                  previous pass. During early training, that gate starts closed so the model trains
-                  like a normal stack before learning to pass information across loops.
+                  If you simply feed the raw output of pass 1 back into pass 2 with no control,
+                  every pass keeps adding updates on top of the previous vector and the hidden
+                  state magnitudes grow rapidly. Z.ai reported that activation norms blow up across
+                  iterations when converting a standard model to loop, and David Louapre reproduced
+                  a 17x to 27x norm growth over 16 passes in a 1M parameter model. Inkling 2 Mini
+                  avoids this by restarting every pass from the prelude output and using a learned
+                  gate to blend in a message from the prior pass. That gate starts closed during
+                  early training so the model trains like a normal stack before opening the loop
+                  channel.
                 </p>
               </div>
             </div>
@@ -289,13 +297,22 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
               <div>
                 <h3>Modern looped language models in 2025 and 2026</h3>
                 <p>
-                  Two research models revived looped transformers for modern causal language models
-                  by keeping the prelude and coda unshared.{' '}
+                  Theory work helped explain why looping could scale.{' '}
+                  <a href="https://arxiv.org/abs/2301.13196" target="_blank" rel="noopener noreferrer">
+                    Giannou et al. (2023)
+                  </a>{' '}
+                  showed that a looped transformer can emulate a programmable computer, and{' '}
+                  <a href="https://arxiv.org/abs/2502.17416" target="_blank" rel="noopener noreferrer">
+                    Saunshi et al. (2025)
+                  </a>{' '}
+                  showed that a few layers looped many times can match deeper models on reasoning
+                  problems. Two research models then revived looping for causal language models by
+                  keeping the prelude and coda unshared.{' '}
                   <a href="https://arxiv.org/abs/2502.05171" target="_blank" rel="noopener noreferrer">
                     Huginn-3.5B
                   </a>{' '}
-                  (Geiping et al., 2025) showed that unrolling a recurrent core to 32 steps raised
-                  GSM8K math accuracy roughly five times over a matched fixed depth baseline.{' '}
+                  (Geiping et al., 2025) unrolled a recurrent core to 32 steps and raised GSM8K
+                  math accuracy roughly five times over a matched fixed depth baseline.{' '}
                   <a href="https://arxiv.org/abs/2510.25741" target="_blank" rel="noopener noreferrer">
                     Ouro
                   </a>{' '}
@@ -303,13 +320,53 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
                   dense models.
                 </p>
                 <p>
-                  In November 2026, Thinking Machines Lab shipped Inkling 2 Mini with a fixed 3 pass
-                  loop core for production serving, alongside a separate research checkpoint (
-                  <code>TML-d24-varloop-research</code>) that lets you vary the pass count at test
-                  time. Fixed passes keep serving latency and CUDA graphs predictable, while
-                  variable passes let researchers test how accuracy changes as depth increases.
+                  In November 2026, two labs shipped large looped models within days of each other
+                  using two different strategies. Thinking Machines Lab released Inkling 2 Mini
+                  (designed to loop during training) alongside a variable loop research checkpoint (
+                  <code>TML-d24-varloop-research</code>), while Z.ai released GLM-5.4 by converting
+                  an already pretrained 750B base model to run 28 of its layers twice.
                 </p>
               </div>
+            </div>
+
+            <h3 style="margin-top: 36px;">Two ways labs ship looped models in 2026</h3>
+            <div class="ls-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Design choice</th>
+                    <th>Inkling 2 Mini (Thinking Machines)</th>
+                    <th>GLM-5.4 (Z.ai)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Total parameters</td>
+                    <td>26.4B MoE (about 20 GB on disk)</td>
+                    <td>About 750B</td>
+                  </tr>
+                  <tr>
+                    <td>Looped layers and passes</td>
+                    <td>Middle 12 of 24 layers, run 3 times</td>
+                    <td>28 layers of GLM-5 base, run 2 times</td>
+                  </tr>
+                  <tr>
+                    <td>Training path</td>
+                    <td>Looping introduced during pretraining</td>
+                    <td>Converted from a pretrained base model via continued training</td>
+                  </tr>
+                  <tr>
+                    <td>Pass to pass connection</td>
+                    <td>Restarts from prelude output plus rank 64 gated message</td>
+                    <td>Per token, per pass gate controlling how much of each update is written</td>
+                  </tr>
+                  <tr>
+                    <td>KV cache behavior</td>
+                    <td>Separate KV cache for each of the 48 layer applications</td>
+                    <td>Pass 2 reuses pass 1 KV cache and sparse indices plus a short sliding window</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -365,6 +422,35 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
 
             <div class="ls-two-col-prose">
               <div>
+                <h3>Why extra passes help reasoning and never add facts</h3>
+                <p>
+                  Two clear rules explain what looping can and cannot improve. First, multi step
+                  reasoning scales with applied layers rather than stored parameters. Using self
+                  attention, every token can look up another token in parallel. After one layer, a
+                  token along a chain of dependencies can find the node 2 steps ahead. After the
+                  next layer, it can jump 4 steps ahead, then 8, then 16. With L applied layers,
+                  this parallel pointer doubling can resolve chains up to 2^L - 1 hops long,
+                  whether those L layers are distinct or looped.
+                </p>
+                <p>
+                  Second, memorized factual knowledge scales with stored parameters, not passes.
+                  <a href="https://arxiv.org/abs/2404.05405" target="_blank" rel="noopener noreferrer">
+                    Allen-Zhu and Li (2024)
+                  </a>{' '}
+                  measured that language models store roughly 2 bits of factual knowledge per
+                  parameter. In a controlled test on 1 million random facts,{' '}
+                  <a
+                    href="https://huggingface.co/spaces/dlouapre/looped-transformers"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    David Louapre (2026)
+                  </a>{' '}
+                  measured 2.17 bits per parameter for a shallow model, 2.13 for a looped model
+                  with 2.5x more passes, and 1.97 for a deep model. Extra passes add zero
+                  parameters, so they add zero memorized facts.
+                </p>
+
                 <h3>What Goodfire found inside Inkling 2 Mini</h3>
                 <p>
                   When Goodfire researchers inspected Inkling 2 Mini's weights and activations, they
@@ -374,14 +460,13 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
                   prior pass.
                 </p>
                 <p>
-                  They also found a striking coordination mechanism at the final layer of Block 3
-                  (layer 17 in 0 indexed numbering, which Goodfire calls layer 18). Out of 2,304
-                  hidden dimensions, a single coordinate named <code>d_2027</code> spikes to an
-                  average normalized value of +32.4 at the end of passes 1 and 2, accounting for
-                  about 46% of the vector's squared norm. Later passes use that signal to read from
-                  Block 3. At the end of pass 3, when no more passes remain, the same layer writes a
-                  large negative value to clear the signal. Running the coda directly on pass 1 or
-                  pass 2 hidden states also decoded coherent intermediate predictions.
+                  At the final layer of Block 3 (layer 17 in 0 indexed numbering, which Goodfire
+                  calls layer 18), a single coordinate named <code>d_2027</code> out of 2,304 spikes
+                  to an average normalized value of +32.4 at the end of passes 1 and 2, about 46% of
+                  the vector's squared norm. Later passes use that signal to read from Block 3. At
+                  the end of pass 3, when no more passes remain, the same layer writes a large
+                  negative value to clear the signal. Running the coda directly on pass 1 or pass 2
+                  hidden states also decoded coherent intermediate predictions.
                 </p>
               </div>
 
@@ -499,6 +584,32 @@ const url = 'https://praneeth16.github.io/blog/looped-transformers-part-1/';
                   Interpreting Inkling 2 Mini
                 </a>
                 . Goodfire.
+              </li>
+              <li>
+                Allen-Zhu, Z., &amp; Li, Y. (2024).{' '}
+                <a href="https://arxiv.org/abs/2404.05405" target="_blank" rel="noopener noreferrer">
+                  Physics of Language Models: Part 3.3, Knowledge Capacity Scaling Laws
+                </a>
+                . Giannou, A. et al. (2023).{' '}
+                <a href="https://arxiv.org/abs/2301.13196" target="_blank" rel="noopener noreferrer">
+                  Looped Transformers as Programmable Computers
+                </a>
+                . Saunshi, N. et al. (2025).{' '}
+                <a href="https://arxiv.org/abs/2502.17416" target="_blank" rel="noopener noreferrer">
+                  Reasoning with Latent Thoughts
+                </a>
+                .
+              </li>
+              <li>
+                Louapre, D. (Nov 25, 2026).{' '}
+                <a
+                  href="https://huggingface.co/spaces/dlouapre/looped-transformers"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Looped Transformers: Thinking twice with the same weights
+                </a>
+                . Hugging Face Spaces.
               </li>
               <li>
                 Thinking Machines Lab (Nov 20, 2026).{' '}
