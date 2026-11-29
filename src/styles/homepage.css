@@ -13,16 +13,13 @@ body:has(.home-monograph) {
   --paper: #F5F4EE;
   --paper-bright: #FBFBF7;
   --tint: #E9F1F3;
-  --glaze: #F6ECE0;
-  --night: #0B0D12;
-  --night-surface: #141821;
-  --night-rule: #252C3A;
-  --night-ink: #F5F4EE;
-  --night-muted: #A7B0BF;
+  --glaze: #EDE6DA;
+  --glaze-soft: #F3EFE6;
   --ink: #162030;
   --ink-soft: #2C3748;
   --muted: #525E6F;
   --rule: #D6D6CE;
+  --rule-warm: #D5CEBF;
   --rule-strong: #162030;
   --accent: #C44522;
   --accent-dark: #9E3417;
@@ -249,10 +246,13 @@ body:has(.home-monograph) {
   border-bottom: 1px solid var(--rule);
 }
 
+/* Complementary warm linen lab band (consistent light palette) */
 .hm-band-night {
-  background: var(--night);
-  color: var(--night-ink);
-  padding-block: clamp(68px, 8.5vw, 100px);
+  background: var(--glaze);
+  color: var(--ink);
+  border-top: 1px solid var(--rule-warm);
+  border-bottom: 1px solid var(--rule-warm);
+  padding-block: clamp(64px, 8vw, 96px);
 }
 
 /* Asymmetric intro + ruled parameter table */
@@ -567,22 +567,22 @@ body:has(.home-monograph) {
   background: var(--accent);
 }
 
-/* Obsidian Night Showcase Band */
+/* Complementary Warm Linen Showcase Band */
 .hm-night-head {
   padding-bottom: 24px;
-  border-bottom: 1px solid var(--night-rule);
+  border-bottom: 1px solid var(--rule-warm);
   margin-bottom: 40px;
 }
 
 .hm-night-head h2 {
-  color: var(--night-ink);
+  color: var(--ink);
   margin-bottom: 10px;
 }
 
 .hm-night-head p {
   font-family: var(--sans);
   font-size: var(--hm-body);
-  color: var(--night-muted);
+  color: var(--ink-soft);
   margin: 0;
   max-width: 60ch;
 }
@@ -597,6 +597,7 @@ body:has(.home-monograph) {
 .hm-night-workbench {
   background: var(--paper-bright);
   color: var(--ink);
+  border: 1px solid var(--rule-warm);
   padding: 20px;
   border-radius: 4px;
 }
@@ -609,7 +610,7 @@ body:has(.home-monograph) {
 .hm-night-story {
   display: block;
   padding: 24px 0;
-  border-top: 1px solid var(--night-rule);
+  border-top: 1px solid var(--rule-warm);
   text-decoration: none;
   color: inherit;
 }
@@ -624,32 +625,32 @@ body:has(.home-monograph) {
   font-size: var(--hm-h);
   font-weight: 600;
   line-height: 1.12;
-  color: var(--night-ink);
+  color: var(--ink);
   margin: 0 0 10px;
   transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hm-night-story:hover h3 {
-  color: #F06A43;
+  color: var(--accent);
 }
 
 .hm-night-story p {
   font-family: var(--sans);
   font-size: var(--hm-body);
   line-height: 1.65;
-  color: var(--night-muted);
+  color: var(--ink-soft);
   margin: 0 0 12px;
 }
 
 .hm-night-link {
   font-size: var(--hm-sm);
   font-weight: 700;
-  color: #F06A43;
+  color: var(--accent);
 }
 
 /* Colophon Footer */
 .hm-footer {
-  background: var(--glaze);
+  background: var(--paper);
   border-top: 1px solid var(--rule);
   padding-block: 52px 64px;
 }

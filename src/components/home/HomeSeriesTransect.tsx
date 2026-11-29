@@ -41,9 +41,9 @@ const SERIES_DATA: Record<
       ['Interactive tools', '48 layer sweep visualizer and live H100 cost calculator'],
       ['Best first pilot', 'Complex PDF and invoice extraction (50% to 63% lower cost)'],
     ],
-    plate: '/art/part2-plate-night.jpg',
+    plate: '/art/part2-plate-balance.jpg',
     plateAlt:
-      'Nocturnal brass and cobalt scale comparing a tall stack of dense layers against a compact looped crystal core',
+      'Watercolor brass and ceramic cobalt balance scale weighing a tall stack of dense layers against a compact looped crystal core',
   },
 };
 
