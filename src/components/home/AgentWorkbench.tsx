@@ -68,10 +68,10 @@ export default function AgentWorkbench() {
           }
           className="agent-demo"
           tokens={{
-            '--ss-font': "'Inclusive Sans', sans-serif",
-            '--ss-accent': '#174EA6',
-            '--ss-accent-text': '#174EA6',
-            '--ss-canvas': '#F2F4F7',
+            '--ss-font': "'Satoshi', sans-serif",
+            '--ss-accent': '#C44522',
+            '--ss-accent-text': '#C44522',
+            '--ss-canvas': '#F5F4EE',
           }}
         >
           {(s, _rect, layout) => (

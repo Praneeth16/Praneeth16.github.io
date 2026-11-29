@@ -372,11 +372,11 @@ function LayerSweepSvg({
             height="218"
             rx="8"
             fill={pass >= 1 && pass <= 3 ? '#EBF2FC' : '#FFFFFF'}
-            stroke={pass >= 1 && pass <= 3 ? '#174EA6' : '#93B6E8'}
+            stroke={pass >= 1 && pass <= 3 ? '#184E77' : '#93B6E8'}
             strokeWidth={pass >= 1 && pass <= 3 ? 2 : 1.4}
             strokeDasharray="7 5"
           />
-          <text x="340" y="86" fontFamily="Inclusive Sans, sans-serif" fontSize="13.5" fontWeight="700" fill="#174EA6">
+          <text x="340" y="86" fontFamily="Satoshi, sans-serif" fontSize="13.5" fontWeight="700" fill="#184E77">
             Looped core: 3 passes, shared weights
           </text>
 
@@ -390,8 +390,8 @@ function LayerSweepSvg({
                   cx={cx}
                   cy="82"
                   r="9.5"
-                  fill={curr ? '#174EA6' : done ? '#D8E6FB' : '#FFFFFF'}
-                  stroke={curr || done ? '#174EA6' : '#CBD5E1'}
+                  fill={curr ? '#184E77' : done ? '#D8E6FB' : '#FFFFFF'}
+                  stroke={curr || done ? '#184E77' : '#CBD5E1'}
                   strokeWidth="1.4"
                 />
                 <text
@@ -401,7 +401,7 @@ function LayerSweepSvg({
                   fontFamily="DM Mono, monospace"
                   fontSize="11"
                   fontWeight="600"
-                  fill={curr ? '#FFFFFF' : done ? '#174EA6' : '#4E5969'}
+                  fill={curr ? '#FFFFFF' : done ? '#184E77' : '#4E5969'}
                 >
                   {pNum}
                 </text>
@@ -420,7 +420,7 @@ function LayerSweepSvg({
             strokeWidth="1"
             opacity={loopActive ? 1 : 0.72}
           />
-          <text x="516" y="28" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="12" fontWeight="600" fill="#9A5B13">
+          <text x="516" y="28" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="12" fontWeight="600" fill="#9A5B13">
             Cross-pass message from previous pass
           </text>
           <path
@@ -453,7 +453,7 @@ function LayerSweepSvg({
 
       {isMoe && (
         <g>
-          <text x="516" y="32" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="12.5" fontWeight="600" fill="#9A5B13">
+          <text x="516" y="32" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="12.5" fontWeight="600" fill="#9A5B13">
             Active layer router: top-8 of 128 experts fired (illustrative 16-expert slice)
           </text>
           {Array.from({ length: 16 }, (_, e) => {
@@ -479,7 +479,7 @@ function LayerSweepSvg({
       <text x="46" y="179" textAnchor="middle" fontFamily="DM Mono, monospace" fontSize="14" fontWeight="600" fill="#0E131A">
         x_t
       </text>
-      <text x="46" y="212" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="12" fill="#4E5969">
+      <text x="46" y="212" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="12" fill="#4E5969">
         Input
       </text>
       <line x1="76" y1="174" x2="108" y2="174" stroke="#2E3744" strokeWidth="1.6" markerEnd="url(#p2-arr)" />
@@ -487,7 +487,7 @@ function LayerSweepSvg({
       {isInkling ? (
         <>
           <line x1="258" y1="174" x2="286" y2="174" stroke="#2E3744" strokeWidth="1.6" markerEnd="url(#p2-arr)" />
-          <line x1="316" y1="174" x2="340" y2="174" stroke={loopActive ? '#174EA6' : '#2E3744'} strokeWidth="1.6" markerEnd="url(#p2-arr)" />
+          <line x1="316" y1="174" x2="340" y2="174" stroke={loopActive ? '#184E77' : '#2E3744'} strokeWidth="1.6" markerEnd="url(#p2-arr)" />
         </>
       ) : (
         <line x1="258" y1="174" x2="340" y2="174" stroke="#2E3744" strokeWidth="1.6" markerEnd="url(#p2-arr)" />
@@ -497,7 +497,7 @@ function LayerSweepSvg({
 
       {blocks.map((b) => {
         const isActiveBlock = info.block === b.id && !info.appended;
-        const borderCol = isActiveBlock ? (isMoe ? '#9A5B13' : '#174EA6') : '#CBD5E1';
+        const borderCol = isActiveBlock ? (isMoe ? '#9A5B13' : '#184E77') : '#CBD5E1';
         return (
           <g key={b.id}>
             <rect
@@ -510,7 +510,7 @@ function LayerSweepSvg({
               stroke={borderCol}
               strokeWidth={isActiveBlock ? 2 : 1.3}
             />
-            <text x={b.x + 73} y="254" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="13" fontWeight="700" fill="#0E131A">
+            <text x={b.x + 73} y="254" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="13" fontWeight="700" fill="#0E131A">
               {b.label}
             </text>
             <text x={b.x + 73} y="270" textAnchor="middle" fontFamily="DM Mono, monospace" fontSize="11.5" fill="#4E5969">
@@ -531,7 +531,7 @@ function LayerSweepSvg({
               let fill = isGlobal ? '#94A3B8' : '#CBD5E1';
               let stroke = 'none';
               if (isCurrentLayer) {
-                fill = isMoe ? '#9A5B13' : '#174EA6';
+                fill = isMoe ? '#9A5B13' : '#184E77';
                 stroke = '#0E131A';
               } else if (isPassedLayer) {
                 fill = isGlobal ? (isMoe ? '#C27824' : '#3B73CC') : isMoe ? '#F2D0A4' : '#93B6E8';
@@ -539,7 +539,7 @@ function LayerSweepSvg({
 
               if (isInkling && goodfireLens && layerNum === 18) {
                 if (d2027Pos) {
-                  fill = '#137333';
+                  fill = '#1B7A78';
                   stroke = '#0E131A';
                 } else if (d2027Neg) {
                   fill = '#B3261E';
@@ -573,7 +573,7 @@ function LayerSweepSvg({
           fontFamily="DM Mono, monospace"
           fontSize="11.5"
           fontWeight="600"
-          fill={d2027Neg ? '#B3261E' : '#137333'}
+          fill={d2027Neg ? '#B3261E' : '#1B7A78'}
         >
           {d2027Neg
             ? 'L17 (Goodfire L18) d_2027 negative cleanup on final pass'
@@ -588,7 +588,7 @@ function LayerSweepSvg({
         y1="174"
         x2="924"
         y2="174"
-        stroke={info.sampled ? '#174EA6' : '#94A3B8'}
+        stroke={info.sampled ? '#184E77' : '#94A3B8'}
         strokeWidth="1.6"
         markerEnd="url(#p2-arr)"
       />
@@ -599,7 +599,7 @@ function LayerSweepSvg({
         height="44"
         rx="5"
         fill={info.sampled ? '#EBF2FC' : '#FFFFFF'}
-        stroke={info.sampled ? '#174EA6' : '#CBD5E1'}
+        stroke={info.sampled ? '#184E77' : '#CBD5E1'}
         strokeWidth={info.sampled ? 1.8 : 1.3}
       />
       <text
@@ -609,21 +609,21 @@ function LayerSweepSvg({
         fontFamily="DM Mono, monospace"
         fontSize="12.5"
         fontWeight="600"
-        fill={info.sampled ? '#174EA6' : '#4E5969'}
+        fill={info.sampled ? '#184E77' : '#4E5969'}
       >
         {info.sampled ? 'next' : '?'}
       </text>
-      <text x="949" y="212" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="11.5" fill={info.sampled ? '#174EA6' : '#4E5969'}>
+      <text x="949" y="212" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="11.5" fill={info.sampled ? '#184E77' : '#4E5969'}>
         Sampled
       </text>
 
       {isInkling ? (
         <g>
-          <path d="M 185 282 L 185 330 L 831 330 L 831 282" fill="none" stroke="#174EA6" strokeWidth="1.4" strokeDasharray="4 3" />
-          <line x1="417" y1="282" x2="417" y2="330" stroke="#174EA6" strokeWidth="1.3" strokeDasharray="4 3" />
-          <line x1="617" y1="282" x2="617" y2="330" stroke="#174EA6" strokeWidth="1.3" strokeDasharray="4 3" />
+          <path d="M 185 282 L 185 330 L 831 330 L 831 282" fill="none" stroke="#184E77" strokeWidth="1.4" strokeDasharray="4 3" />
+          <line x1="417" y1="282" x2="417" y2="330" stroke="#184E77" strokeWidth="1.3" strokeDasharray="4 3" />
+          <line x1="617" y1="282" x2="617" y2="330" stroke="#184E77" strokeWidth="1.3" strokeDasharray="4 3" />
           <rect x="272" y="318" width="470" height="24" rx="4" fill="#FFFFFF" stroke="#93B6E8" />
-          <text x="507" y="334" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="12" fontWeight="600" fill="#174EA6">
+          <text x="507" y="334" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="12" fontWeight="600" fill="#184E77">
             Block Attention Residuals: each layer reads a learned mix of earlier blocks
           </text>
         </g>
@@ -631,7 +631,7 @@ function LayerSweepSvg({
         <g>
           <line x1="185" y1="328" x2="831" y2="328" stroke="#94A3B8" strokeWidth="1.4" />
           <rect x="300" y="316" width="414" height="24" rx="4" fill="#FFFFFF" stroke="#CBD5E1" />
-          <text x="507" y="332" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="12" fontWeight="600" fill="#2E3744">
+          <text x="507" y="332" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="12" fontWeight="600" fill="#2E3744">
             Standard cumulative residual stream: x + Attn(x) + MLP(x)
           </text>
         </g>
@@ -685,7 +685,7 @@ function RaceView({ step }: { step: number }) {
         </div>
         <div className="ls-race-metrics">
           <div>
-            <strong style={{ color: '#137333' }}>100M</strong>
+            <strong style={{ color: '#1B7A78' }}>100M</strong>
             <span>Stored (-75%)</span>
           </div>
           <div>

@@ -249,7 +249,7 @@ export default function DatabricksCostExplorer() {
           </div>
 
           <div className="ls-calc-verdict">
-            <strong style={{ color: inklingWins ? '#137333' : '#9A5B13' }}>
+            <strong style={{ color: inklingWins ? '#1B7A78' : '#C44522' }}>
               {inklingWins
                 ? `Inkling 2 Mini saves ${Math.abs(deltaPct).toFixed(0)}% per 1,000 qualifying results`
                 : `Baseline wins by ${Math.abs(deltaPct).toFixed(0)}% per 1,000 qualifying results`}

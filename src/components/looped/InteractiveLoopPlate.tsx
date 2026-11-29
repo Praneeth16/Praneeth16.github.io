@@ -160,7 +160,7 @@ export default function InteractiveLoopPlate() {
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#2A313C" />
               </marker>
               <marker id="ka-arr-hi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1A4ED8" />
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#C44522" />
               </marker>
               <marker id="ka-arr-gate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#9A5B13" />
@@ -171,7 +171,7 @@ export default function InteractiveLoopPlate() {
             <text x="195" y="22" textAnchor="middle" className="ka-italic-lbl">
               Output probabilities
             </text>
-            <line x1="195" y1="54" x2="195" y2="32" stroke={inCoda ? '#1A4ED8' : '#2A313C'} strokeWidth="1.5" markerEnd={inCoda ? 'url(#ka-arr-hi)' : 'url(#ka-arr)'} />
+            <line x1="195" y1="54" x2="195" y2="32" stroke={inCoda ? '#C44522' : '#2A313C'} strokeWidth="1.5" markerEnd={inCoda ? 'url(#ka-arr-hi)' : 'url(#ka-arr)'} />
 
             {/* Softmax */}
             <g className="ka-click" onClick={() => setSelected('softmax')} role="button" tabIndex={0} aria-label="Inspect Softmax">
@@ -182,12 +182,12 @@ export default function InteractiveLoopPlate() {
                 height="30"
                 rx="6"
                 fill="#DFF2E4"
-                stroke={isSelected('softmax') ? '#1A4ED8' : inCoda ? '#137333' : '#7BA88A'}
+                stroke={isSelected('softmax') ? '#C44522' : inCoda ? '#137333' : '#7BA88A'}
                 strokeWidth={isSelected('softmax') || inCoda ? 2 : 1.2}
               />
               <text x="195" y="73" textAnchor="middle" className="ka-node-txt">Softmax</text>
             </g>
-            <line x1="195" y1="100" x2="195" y2="85" stroke={inCoda ? '#1A4ED8' : '#2A313C'} strokeWidth="1.4" markerEnd={inCoda ? 'url(#ka-arr-hi)' : 'url(#ka-arr)'} />
+            <line x1="195" y1="100" x2="195" y2="85" stroke={inCoda ? '#C44522' : '#2A313C'} strokeWidth="1.4" markerEnd={inCoda ? 'url(#ka-arr-hi)' : 'url(#ka-arr)'} />
 
             {/* Linear */}
             <g className="ka-click" onClick={() => setSelected('softmax')} role="button" tabIndex={0} aria-label="Inspect Linear head">
@@ -198,12 +198,12 @@ export default function InteractiveLoopPlate() {
                 height="28"
                 rx="6"
                 fill="#FFFFFF"
-                stroke={isSelected('softmax') ? '#1A4ED8' : '#9AA4B2'}
+                stroke={isSelected('softmax') ? '#C44522' : '#9AA4B2'}
                 strokeWidth={isSelected('softmax') ? 2 : 1.2}
               />
               <text x="195" y="118" textAnchor="middle" className="ka-node-txt">Linear</text>
             </g>
-            <line x1="195" y1="144" x2="195" y2="129" stroke={inCoda ? '#1A4ED8' : '#2A313C'} strokeWidth="1.4" markerEnd={inCoda ? 'url(#ka-arr-hi)' : 'url(#ka-arr)'} />
+            <line x1="195" y1="144" x2="195" y2="129" stroke={inCoda ? '#C44522' : '#2A313C'} strokeWidth="1.4" markerEnd={inCoda ? 'url(#ka-arr-hi)' : 'url(#ka-arr)'} />
 
             {/* Top RMSNorm */}
             <g className="ka-click" onClick={() => setSelected('coda')} role="button" tabIndex={0} aria-label="Inspect final RMSNorm">
@@ -219,7 +219,7 @@ export default function InteractiveLoopPlate() {
               />
               <text x="195" y="162" textAnchor="middle" className="ka-node-txt">RMSNorm</text>
             </g>
-            <line x1="195" y1="190" x2="195" y2="173" stroke={inCoda ? '#1A4ED8' : '#2A313C'} strokeWidth="1.4" markerEnd={inCoda ? 'url(#ka-arr-hi)' : 'url(#ka-arr)'} />
+            <line x1="195" y1="190" x2="195" y2="173" stroke={inCoda ? '#C44522' : '#2A313C'} strokeWidth="1.4" markerEnd={inCoda ? 'url(#ka-arr-hi)' : 'url(#ka-arr)'} />
 
             {/* Coda */}
             <g className="ka-click" onClick={() => setSelected('coda')} role="button" tabIndex={0} aria-label="Inspect Coda">
@@ -230,7 +230,7 @@ export default function InteractiveLoopPlate() {
                 height="46"
                 rx="8"
                 fill={inCoda ? '#EBF2FC' : '#F3F5F8'}
-                stroke={isSelected('coda') || inCoda ? '#1A4ED8' : '#64748B'}
+                stroke={isSelected('coda') || inCoda ? '#C44522' : '#64748B'}
                 strokeWidth={isSelected('coda') || inCoda ? 2 : 1.4}
               />
               <text x="195" y="211" textAnchor="middle" className="ka-node-bold">Coda</text>
@@ -238,7 +238,7 @@ export default function InteractiveLoopPlate() {
             </g>
 
             {/* Arrow from Loop Core up to Coda */}
-            <line x1="195" y1="264" x2="195" y2="238" stroke={inCoda ? '#1A4ED8' : '#2A313C'} strokeWidth="1.6" markerEnd={inCoda ? 'url(#ka-arr-hi)' : 'url(#ka-arr)'} />
+            <line x1="195" y1="264" x2="195" y2="238" stroke={inCoda ? '#C44522' : '#2A313C'} strokeWidth="1.6" markerEnd={inCoda ? 'url(#ka-arr-hi)' : 'url(#ka-arr)'} />
 
             {/* Repeat K times dashed loop-back path */}
             <path
@@ -265,10 +265,10 @@ export default function InteractiveLoopPlate() {
               height="182"
               rx="10"
               fill={inLoop ? '#F4F8FF' : '#F8F9FA'}
-              stroke={inLoop ? '#1A4ED8' : '#7C8797'}
+              stroke={inLoop ? '#C44522' : '#7C8797'}
               strokeWidth={inLoop ? 2 : 1.4}
             />
-            <text x="72" y="360" textAnchor="end" className="ka-nx-lbl" fill={inLoop ? '#1A4ED8' : '#2A313C'}>
+            <text x="72" y="360" textAnchor="end" className="ka-nx-lbl" fill={inLoop ? '#C44522' : '#2A313C'}>
               N = 12
             </text>
 
@@ -285,7 +285,7 @@ export default function InteractiveLoopPlate() {
                 height="24"
                 rx="5"
                 fill="#FBF1D4"
-                stroke={isSelected('residual') ? '#1A4ED8' : '#C9B37A'}
+                stroke={isSelected('residual') ? '#C44522' : '#C9B37A'}
                 strokeWidth={isSelected('residual') ? 2 : 1.1}
               />
               <text x="195" y="289" textAnchor="middle" className="ka-node-txt">Add</text>
@@ -301,7 +301,7 @@ export default function InteractiveLoopPlate() {
                 height="28"
                 rx="5"
                 fill="#DBEAFE"
-                stroke={isSelected('ffn') ? '#1A4ED8' : '#7CA7DB'}
+                stroke={isSelected('ffn') ? '#C44522' : '#7CA7DB'}
                 strokeWidth={isSelected('ffn') ? 2 : 1.2}
               />
               <text x="195" y="323" textAnchor="middle" className="ka-node-txt">Feed-forward / MoE</text>
@@ -317,7 +317,7 @@ export default function InteractiveLoopPlate() {
                 height="24"
                 rx="5"
                 fill="#FBF1D4"
-                stroke={isSelected('residual') ? '#1A4ED8' : '#C9B37A'}
+                stroke={isSelected('residual') ? '#C44522' : '#C9B37A'}
                 strokeWidth={isSelected('residual') ? 2 : 1.1}
               />
               <text x="195" y="366" textAnchor="middle" className="ka-node-txt">Add</text>
@@ -333,7 +333,7 @@ export default function InteractiveLoopPlate() {
                 height="28"
                 rx="5"
                 fill="#FCE7E7"
-                stroke={isSelected('attention') ? '#1A4ED8' : '#D49494'}
+                stroke={isSelected('attention') ? '#C44522' : '#D49494'}
                 strokeWidth={isSelected('attention') ? 2 : 1.2}
               />
               <text x="195" y="400" textAnchor="middle" className="ka-node-txt">Self-attention</text>
@@ -347,14 +347,14 @@ export default function InteractiveLoopPlate() {
             </g>
 
             {/* Gate g */}
-            <line x1="195" y1="454" x2="195" y2="447" stroke={inLoop ? '#1A4ED8' : '#2A313C'} strokeWidth="1.5" markerEnd={inLoop ? 'url(#ka-arr-hi)' : 'url(#ka-arr)'} />
+            <line x1="195" y1="454" x2="195" y2="447" stroke={inLoop ? '#C44522' : '#2A313C'} strokeWidth="1.5" markerEnd={inLoop ? 'url(#ka-arr-hi)' : 'url(#ka-arr)'} />
             <g className="ka-click" onClick={() => setSelected('gate')} role="button" tabIndex={0} aria-label="Inspect Gate g">
               <circle
                 cx="195"
                 cy="468"
                 r="14"
                 fill={inReturn ? '#FDE6B8' : '#FBF1D4'}
-                stroke={isSelected('gate') ? '#1A4ED8' : '#9A5B13'}
+                stroke={isSelected('gate') ? '#C44522' : '#9A5B13'}
                 strokeWidth={isSelected('gate') || inReturn ? 2.2 : 1.4}
               />
               <text x="195" y="473" textAnchor="middle" className="ka-gate-txt">g</text>
@@ -364,7 +364,7 @@ export default function InteractiveLoopPlate() {
             </g>
 
             {/* Prelude */}
-            <line x1="195" y1="494" x2="195" y2="483" stroke={inPrelude ? '#1A4ED8' : '#2A313C'} strokeWidth="1.5" markerEnd={inPrelude ? 'url(#ka-arr-hi)' : 'url(#ka-arr)'} />
+            <line x1="195" y1="494" x2="195" y2="483" stroke={inPrelude ? '#C44522' : '#2A313C'} strokeWidth="1.5" markerEnd={inPrelude ? 'url(#ka-arr-hi)' : 'url(#ka-arr)'} />
             <g className="ka-click" onClick={() => setSelected('prelude')} role="button" tabIndex={0} aria-label="Inspect Prelude">
               <rect
                 x="105"
@@ -373,7 +373,7 @@ export default function InteractiveLoopPlate() {
                 height="44"
                 rx="8"
                 fill={inPrelude ? '#FEF4E6' : '#FFFFFF'}
-                stroke={isSelected('prelude') ? '#1A4ED8' : '#9A5B13'}
+                stroke={isSelected('prelude') ? '#C44522' : '#9A5B13'}
                 strokeWidth={isSelected('prelude') || inPrelude ? 2 : 1.4}
               />
               <text x="195" y="514" textAnchor="middle" className="ka-node-bold">Prelude</text>
@@ -390,7 +390,7 @@ export default function InteractiveLoopPlate() {
                 height="24"
                 rx="5"
                 fill="#FFFFFF"
-                stroke={isSelected('embedding') ? '#1A4ED8' : '#9AA4B2'}
+                stroke={isSelected('embedding') ? '#C44522' : '#9AA4B2'}
                 strokeWidth={isSelected('embedding') ? 2 : 1.2}
               />
               <text x="195" y="564" textAnchor="middle" className="ka-node-txt">Embedding</text>

@@ -6,11 +6,11 @@
 - Layout: single 700px measure, sticky header with a reading-progress line, interactive widgets break out to 960px.
 - Motion: none beyond hover and focus.
 
-## Homepage & Looped Transformers Illustrated Monograph System
-- Custom ink-and-watercolor monograph illustrations live in `public/art/` (`home-hero.jpg`, `part1-hero.jpg`, `part1-plate-loop.jpg`, `part1-plate-night.jpg`, `part2-hero.jpg`, `part2-plate-night.jpg`).
-- Strictly 2 self-hosted prose/UI font families (`Spectral` for display headlines and monograph prose + `Inclusive Sans` with `tabular-nums` for navigation, ruled parameter tables, and controls; `DM Mono` reserved strictly for code snippets).
-- Full-bleed illustrated heroes bleeding to `y = 0` behind a borderless fixed header that transitions to frosted alabaster on scroll and adapts to deep midnight marine (`#101923`) over nocturnal specimen bands, with a live right-aligned section readout.
-- Interactive React components: `HomeSeriesTransect` (home featured switcher), `WritingIndex` (`@ui-sdk/react` Segmented Control filter + depth block indicators), `InteractiveLoopPlate` (bottom-to-top animated dot-grid Loop Transformer with tap-to-inspect details), `Part1EvolutionStepper`, `Part2ArchitectureStepper`, and `DatabricksCostExplorer`.
+## Homepage & Looped Transformers Gallery Print System
+- Palette drawn from museum craft print posters and modern AI labs: warm cotton gallery paper (`#F5F4EE`), bright print sheet (`#FBFBF7`), mineral sea-mist (`#E9F1F3`), warm glaze wash (`#F6ECE0`), deep Prussian indigo ink (`#162030`), cinnabar vermilion primary accent (`#C44522`), ceramic cobalt (`#184E77`), mineral viridian (`#1B7A78`), and deep obsidian night sections (`#0B0D12`).
+- Self-hosted typography in `public/fonts/`: `Cormorant Garamond` (500–700 + italic) for editorial display headlines and `Satoshi` (400/500/700/900 with `tabular-nums`) for body prose, navigation, tables, and controls (`DM Mono` strictly for code snippets).
+- Custom AI-systems ink-and-watercolor illustrations live in `public/art/` (`home-hero.jpg`, `part1-hero.jpg`, `part1-plate-loop.jpg`, `part1-plate-night.jpg`, `part2-hero.jpg`, `part2-plate-night.jpg`), blended cleanly onto `#F5F4EE` print stock behind a borderless scroll-adaptive header.
+- Interactive React components: `HomeSeriesTransect`, `WritingIndex` (`@ui-sdk/react` Segmented Control filter + ceramic cobalt depth blocks), `InteractiveLoopPlate` (bottom-to-top dot-grid Loop Transformer with tap-to-inspect details), `Part1EvolutionStepper`, `Part2ArchitectureStepper`, and `DatabricksCostExplorer`.
 
 ## Visual story surface (`blog/how-llms-are-built`)
 - Karrik and Inclusive Sans, with KevinSans lettering inside the existing drawings. Paper, olive, and green connect the article to the homepage. Red identifies the failure experiments.

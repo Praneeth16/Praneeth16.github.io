@@ -299,12 +299,12 @@ function OriginalSvg({ step }: { step: number }) {
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#2E3744" />
         </marker>
         <marker id="p1-good" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#137333" />
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#1B7A78" />
         </marker>
       </defs>
 
       <rect x="20" y="128" width="110" height="68" rx="6" fill="#FFFFFF" stroke="#0E131A" strokeWidth="1.5" />
-      <text x="75" y="156" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="13.5" fontWeight="700" fill="#0E131A">
+      <text x="75" y="156" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="13.5" fontWeight="700" fill="#0E131A">
         Source text
       </text>
       <text x="75" y="176" textAnchor="middle" fontFamily="DM Mono, monospace" fontSize="12" fill="#4E5969">
@@ -319,18 +319,18 @@ function OriginalSvg({ step }: { step: number }) {
         height="194"
         rx="8"
         fill={step >= 1 && step <= 6 ? '#EBF2FC' : '#FFFFFF'}
-        stroke={step >= 1 && step <= 6 ? '#174EA6' : '#CBD5E1'}
+        stroke={step >= 1 && step <= 6 ? '#184E77' : '#CBD5E1'}
         strokeWidth={step >= 1 && step <= 6 ? 2 : 1.4}
       />
-      <text x="295" y="90" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="14" fontWeight="700" fill="#174EA6">
+      <text x="295" y="90" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="14" fontWeight="700" fill="#184E77">
         Encoder (6 distinct layers)
       </text>
-      <text x="295" y="244" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="12.5" fill="#4E5969">
+      <text x="295" y="244" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="12.5" fill="#4E5969">
         Bidirectional self-attention
       </text>
       {[1, 2, 3, 4, 5, 6].map((i) => {
         const bx = 190 + (i - 1) * 36;
-        const fill = step === i ? '#174EA6' : i <= encDone ? '#93B6E8' : '#D8DFEA';
+        const fill = step === i ? '#184E77' : i <= encDone ? '#93B6E8' : '#D8DFEA';
         return (
           <g key={i}>
             <rect
@@ -353,7 +353,7 @@ function OriginalSvg({ step }: { step: number }) {
       <path
         d="M 418 162 L 542 162"
         fill="none"
-        stroke={bridgeActive ? '#137333' : '#94A3B8'}
+        stroke={bridgeActive ? '#1B7A78' : '#94A3B8'}
         strokeWidth={bridgeActive ? 2.4 : 1.6}
         strokeDasharray={bridgeActive ? '6 4' : undefined}
         markerEnd="url(#p1-good)"
@@ -365,16 +365,16 @@ function OriginalSvg({ step }: { step: number }) {
         height="30"
         rx="4"
         fill={bridgeActive ? '#E8F5EC' : '#FFFFFF'}
-        stroke={bridgeActive ? '#137333' : '#CBD5E1'}
+        stroke={bridgeActive ? '#1B7A78' : '#CBD5E1'}
       />
       <text
         x="481"
         y="138"
         textAnchor="middle"
-        fontFamily="Inclusive Sans, sans-serif"
+        fontFamily="Satoshi, sans-serif"
         fontSize="12.5"
         fontWeight="600"
-        fill={bridgeActive ? '#137333' : '#4E5969'}
+        fill={bridgeActive ? '#1B7A78' : '#4E5969'}
       >
         Cross-attn
       </text>
@@ -389,18 +389,18 @@ function OriginalSvg({ step }: { step: number }) {
         height="194"
         rx="8"
         fill={step >= 7 && step <= 12 ? '#E8F5EC' : '#FFFFFF'}
-        stroke={step >= 7 && step <= 12 ? '#137333' : '#CBD5E1'}
+        stroke={step >= 7 && step <= 12 ? '#1B7A78' : '#CBD5E1'}
         strokeWidth={step >= 7 && step <= 12 ? 2 : 1.4}
       />
-      <text x="669" y="90" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="14" fontWeight="700" fill="#137333">
+      <text x="669" y="90" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="14" fontWeight="700" fill="#1B7A78">
         Decoder (6 distinct layers)
       </text>
-      <text x="669" y="244" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="12.5" fill="#4E5969">
+      <text x="669" y="244" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="12.5" fill="#4E5969">
         Masked causal plus cross-attention
       </text>
       {[1, 2, 3, 4, 5, 6].map((i) => {
         const bx = 564 + (i - 1) * 36;
-        const fill = step - 6 === i ? '#137333' : i <= decDone ? '#8BD1A1' : '#D8DFEA';
+        const fill = step - 6 === i ? '#1B7A78' : i <= decDone ? '#8BD1A1' : '#D8DFEA';
         return (
           <g key={i}>
             <rect
@@ -420,7 +420,7 @@ function OriginalSvg({ step }: { step: number }) {
         );
       })}
 
-      <line x1="792" y1="162" x2="834" y2="162" stroke={emitted ? '#137333' : '#94A3B8'} strokeWidth="1.8" markerEnd="url(#p1-arr)" />
+      <line x1="792" y1="162" x2="834" y2="162" stroke={emitted ? '#1B7A78' : '#94A3B8'} strokeWidth="1.8" markerEnd="url(#p1-arr)" />
       <rect
         x="838"
         y="128"
@@ -428,17 +428,17 @@ function OriginalSvg({ step }: { step: number }) {
         height="68"
         rx="6"
         fill={emitted ? '#E8F5EC' : '#FFFFFF'}
-        stroke={emitted ? '#137333' : '#CBD5E1'}
+        stroke={emitted ? '#1B7A78' : '#CBD5E1'}
         strokeWidth={emitted ? 2 : 1.4}
       />
       <text
         x="899"
         y="156"
         textAnchor="middle"
-        fontFamily="Inclusive Sans, sans-serif"
+        fontFamily="Satoshi, sans-serif"
         fontSize="13.5"
         fontWeight="700"
-        fill={emitted ? '#137333' : '#4E5969'}
+        fill={emitted ? '#1B7A78' : '#4E5969'}
       >
         {emitted ? 'Next token' : 'Waiting...'}
       </text>
@@ -446,7 +446,7 @@ function OriginalSvg({ step }: { step: number }) {
         softmax logits
       </text>
 
-      <text x="490" y="302" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="13" fontWeight="500" fill="#2E3744">
+      <text x="490" y="302" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="13" fontWeight="500" fill="#2E3744">
         Every layer owns unique weights (E1 to E6, D1 to D6) with zero weight reuse across depth.
       </text>
     </svg>
@@ -469,7 +469,7 @@ function FamiliesSvg({ step }: { step: number }) {
       title: 'Decoder-only (GPT-2)',
       sub: 'Causal left-to-right',
       x: 340,
-      col: '#174EA6',
+      col: '#184E77',
       soft: '#EBF2FC',
       mode: 'gpt' as const,
       tag: 'Direct looped-LLM ancestor',
@@ -478,7 +478,7 @@ function FamiliesSvg({ step }: { step: number }) {
       title: 'Encoder-decoder (T5)',
       sub: 'Bidirectional enc + causal dec',
       x: 664,
-      col: '#137333',
+      col: '#1B7A78',
       soft: '#E8F5EC',
       mode: 't5' as const,
       tag: 'Parallel sequence-to-sequence branch',
@@ -503,10 +503,10 @@ function FamiliesSvg({ step }: { step: number }) {
               stroke={c.mode === 'gpt' ? c.col : '#CBD5E1'}
               strokeWidth={c.mode === 'gpt' ? 2 : 1.3}
             />
-            <text x={c.x + 150} y="44" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="14.5" fontWeight="700" fill={c.col}>
+            <text x={c.x + 150} y="44" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="14.5" fontWeight="700" fill={c.col}>
               {c.title}
             </text>
-            <text x={c.x + 150} y="63" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="12.5" fill="#4E5969">
+            <text x={c.x + 150} y="63" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="12.5" fill="#4E5969">
               {c.sub}
             </text>
 
@@ -555,7 +555,7 @@ function FamiliesSvg({ step }: { step: number }) {
               }),
             )}
 
-            <text x={c.x + 150} y="296" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="12.5" fontWeight="600" fill={c.col}>
+            <text x={c.x + 150} y="296" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="12.5" fontWeight="600" fill={c.col}>
               {c.tag}
             </text>
           </g>
@@ -569,8 +569,8 @@ function UniversalSvg({ step }: { step: number }) {
   const pass = Math.min(step, 6);
   return (
     <svg viewBox="0 0 980 330" role="img" aria-label="Universal Transformer per-token adaptive halting diagram">
-      <rect x="24" y="18" width="932" height="50" rx="6" fill="#E8F5EC" stroke="#137333" strokeWidth="1.5" />
-      <text x="490" y="48" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="14" fontWeight="700" fill="#137333">
+      <rect x="24" y="18" width="932" height="50" rx="6" fill="#E8F5EC" stroke="#1B7A78" strokeWidth="1.5" />
+      <text x="490" y="48" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="14" fontWeight="700" fill="#1B7A78">
         1 shared transition block (self-attention + transition MLP), reused across passes 1 to 6
       </text>
 
@@ -588,7 +588,7 @@ function UniversalSvg({ step }: { step: number }) {
               height="32"
               rx="4"
               fill={halted ? '#F2F4F7' : activeNow ? '#E8F5EC' : '#FFFFFF'}
-              stroke={activeNow ? '#137333' : '#CBD5E1'}
+              stroke={activeNow ? '#1B7A78' : '#CBD5E1'}
               strokeWidth={activeNow ? 2 : 1.3}
             />
             <text x={cx} y="105" textAnchor="middle" fontFamily="DM Mono, monospace" fontSize="12" fontWeight="600" fill="#0E131A">
@@ -602,8 +602,8 @@ function UniversalSvg({ step }: { step: number }) {
               let txt = '';
               if (p <= t.halt && p <= pass) {
                 const isNow = p === pass && step <= 6;
-                fill = isNow ? '#137333' : '#B7E1C4';
-                stroke = isNow ? '#0E131A' : '#137333';
+                fill = isNow ? '#1B7A78' : '#B7E1C4';
+                stroke = isNow ? '#0E131A' : '#1B7A78';
                 txt = p === t.halt ? 'HALT' : `p${p}`;
               } else if (p > t.halt) {
                 fill = '#FFFFFF';
@@ -628,7 +628,7 @@ function UniversalSvg({ step }: { step: number }) {
               );
             })}
 
-            <text x={cx} y="312" textAnchor="middle" fontFamily="DM Mono, monospace" fontSize="11.5" fontWeight="600" fill={halted ? '#137333' : '#4E5969'}>
+            <text x={cx} y="312" textAnchor="middle" fontFamily="DM Mono, monospace" fontSize="11.5" fontWeight="600" fill={halted ? '#1B7A78' : '#4E5969'}>
               {doneAt}/{t.halt} passes
             </text>
           </g>
@@ -649,15 +649,15 @@ function AlbertSvg({ step }: { step: number }) {
       </defs>
 
       <rect x="24" y="56" width="250" height="202" rx="8" fill="#FEF4E6" stroke="#9A5B13" strokeWidth="2" />
-      <text x="149" y="88" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="14.5" fontWeight="700" fill="#9A5B13">
+      <text x="149" y="88" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="14.5" fontWeight="700" fill="#9A5B13">
         1 shared layer (W_shared)
       </text>
       <rect x="44" y="108" width="210" height="44" rx="5" fill="#FFFFFF" stroke="#9A5B13" />
-      <text x="149" y="135" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="13.5" fontWeight="600" fill="#0E131A">
+      <text x="149" y="135" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="13.5" fontWeight="600" fill="#0E131A">
         Shared self-attention
       </text>
       <rect x="44" y="164" width="210" height="44" rx="5" fill="#FFFFFF" stroke="#9A5B13" />
-      <text x="149" y="191" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="13.5" fontWeight="600" fill="#0E131A">
+      <text x="149" y="191" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="13.5" fontWeight="600" fill="#0E131A">
         Shared feed-forward MLP
       </text>
       <text x="149" y="238" textAnchor="middle" fontFamily="DM Mono, monospace" fontSize="12" fontWeight="600" fill="#9A5B13">
@@ -665,15 +665,15 @@ function AlbertSvg({ step }: { step: number }) {
       </text>
 
       <line x1="274" y1="158" x2="340" y2="158" stroke="#9A5B13" strokeWidth="2.2" strokeDasharray="6 4" markerEnd="url(#p1-warn)" />
-      <text x="307" y="144" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="12" fontWeight="600" fill="#9A5B13">
+      <text x="307" y="144" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="12" fontWeight="600" fill="#9A5B13">
         Reused
       </text>
       <text x="307" y="178" textAnchor="middle" fontFamily="DM Mono, monospace" fontSize="12" fontWeight="600" fill="#9A5B13">
         12x
       </text>
 
-      <rect x="346" y="56" width="610" height="202" rx="8" fill="#FFFFFF" stroke={pass > 0 ? '#174EA6' : '#CBD5E1'} strokeWidth="1.6" />
-      <text x="651" y="86" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="14.5" fontWeight="700" fill="#174EA6">
+      <rect x="346" y="56" width="610" height="202" rx="8" fill="#FFFFFF" stroke={pass > 0 ? '#184E77' : '#CBD5E1'} strokeWidth="1.6" />
+      <text x="651" y="86" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="14.5" fontWeight="700" fill="#184E77">
         Unrolled forward pass (12 sequential executions)
       </text>
 
@@ -681,7 +681,7 @@ function AlbertSvg({ step }: { step: number }) {
         const i = idx + 1;
         const bx = 370 + idx * 47;
         const isCurrent = pass === i && step <= 12;
-        const fill = isCurrent ? '#174EA6' : i <= pass ? '#93B6E8' : '#E2E8F0';
+        const fill = isCurrent ? '#184E77' : i <= pass ? '#93B6E8' : '#E2E8F0';
         return (
           <g key={i}>
             <rect
@@ -701,7 +701,7 @@ function AlbertSvg({ step }: { step: number }) {
               fontFamily="DM Mono, monospace"
               fontSize="11.5"
               fontWeight="600"
-              fill={i <= pass ? '#174EA6' : '#4E5969'}
+              fill={i <= pass ? '#184E77' : '#4E5969'}
             >
               L{i}
             </text>
@@ -709,7 +709,7 @@ function AlbertSvg({ step }: { step: number }) {
         );
       })}
 
-      <text x="490" y="302" textAnchor="middle" fontFamily="Inclusive Sans, sans-serif" fontSize="13" fontWeight="500" fill="#2E3744">
+      <text x="490" y="302" textAnchor="middle" fontFamily="Satoshi, sans-serif" fontSize="13" fontWeight="500" fill="#2E3744">
         ALBERT cuts layer weights 12x while executing all 12 sequential passes (identical FLOPs per token).
       </text>
     </svg>

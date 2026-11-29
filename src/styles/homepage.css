@@ -1,37 +1,43 @@
-/* Illustrated Field-Monograph Homepage System (inspired by gemini-frontend-design + Dolomites Flora)
- * Strictly 2 self-hosted font families: Spectral (display & monograph prose) + Inclusive Sans (UI, specs, nav)
- * Strictly 3 body font sizes below H1: --hm-h, --hm-body, --hm-sm (all >= 14px)
+/* Gallery Print & AI Lab Homepage System
+ * Palette: Cotton Print Paper (#F5F4EE), Prussian Indigo (#162030), Cinnabar Vermilion (#C44522),
+ * Ceramic Cobalt (#184E77), Mineral Sea-Mist (#E9F1F3), Obsidian Night (#0B0D12)
+ * Fonts: Cormorant Garamond (editorial display) + Satoshi (modern geometric body & UI)
  */
 body:has(.home-monograph) {
   margin: 0;
-  background: #FFFFFF;
-  color: #131B24;
+  background: #F5F4EE;
+  color: #162030;
 }
 
 .home-monograph {
-  --bg: #FFFFFF;
-  --tint: #EEF2F6;
-  --night: #101923;
-  --night-surface: #172331;
-  --night-rule: #253445;
-  --night-ink: #F2F5F9;
-  --night-muted: #A7B5C6;
-  --ink: #131B24;
-  --ink-soft: #2D3846;
-  --muted: #525F70;
-  --rule: #D8E0EA;
-  --rule-strong: #131B24;
-  --accent: #1A4ED8;
-  --accent-dark: #143EB0;
+  --paper: #F5F4EE;
+  --paper-bright: #FBFBF7;
+  --tint: #E9F1F3;
+  --glaze: #F6ECE0;
+  --night: #0B0D12;
+  --night-surface: #141821;
+  --night-rule: #252C3A;
+  --night-ink: #F5F4EE;
+  --night-muted: #A7B0BF;
+  --ink: #162030;
+  --ink-soft: #2C3748;
+  --muted: #525E6F;
+  --rule: #D6D6CE;
+  --rule-strong: #162030;
+  --accent: #C44522;
+  --accent-dark: #9E3417;
+  --cobalt: #184E77;
+  --teal: #1B7A78;
 
-  --hm-h: clamp(1.625rem, 2.5vw, 2.125rem);
+  /* Strict 3-size body scale below H1 */
+  --hm-h: clamp(1.85rem, 2.8vw, 2.5rem);
   --hm-body: 1.0625rem;
   --hm-sm: 0.875rem;
 
-  --max: 1120px;
+  --max: 1140px;
   --gutter: clamp(20px, 4vw, 48px);
 
-  background: var(--bg);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
   font-size: var(--hm-body);
@@ -51,7 +57,7 @@ body:has(.home-monograph) {
   outline-offset: 3px;
 }
 
-/* Borderless fixed top bar bleeding cleanly over y=0 hero, adapting on scroll and over night band */
+/* Borderless fixed top bar bleeding over y=0 hero */
 .hm-nav {
   position: fixed;
   top: 0;
@@ -67,13 +73,13 @@ body:has(.home-monograph) {
 }
 
 .hm-nav.is-scrolled {
-  background: rgba(255, 255, 255, 0.93);
+  background: rgba(245, 244, 238, 0.94);
   backdrop-filter: blur(12px);
   border-bottom-color: var(--rule);
 }
 
 .hm-nav.is-night {
-  background: rgba(16, 25, 35, 0.92);
+  background: rgba(11, 13, 18, 0.93);
   backdrop-filter: blur(12px);
   border-bottom-color: var(--night-rule);
 }
@@ -81,7 +87,7 @@ body:has(.home-monograph) {
 .hm-nav-inner {
   width: min(var(--max), calc(100% - 2 * var(--gutter)));
   margin-inline: auto;
-  height: 64px;
+  height: 66px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -89,9 +95,9 @@ body:has(.home-monograph) {
 }
 
 .hm-brand {
-  font-family: var(--serif);
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-family: var(--sans);
+  font-size: 1.125rem;
+  font-weight: 900;
   letter-spacing: -0.02em;
   color: var(--ink);
   text-decoration: none;
@@ -106,7 +112,7 @@ body:has(.home-monograph) {
 .hm-links {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 28px;
   font-size: var(--hm-sm);
   font-weight: 500;
 }
@@ -129,12 +135,13 @@ body:has(.home-monograph) {
 
 .hm-nav.is-night .hm-links a:hover,
 .hm-nav.is-night .hm-links a.is-current {
-  color: #82A8FF;
+  color: #F06A43;
 }
 
 .hm-readout {
   justify-self: end;
   font-size: var(--hm-sm);
+  font-weight: 500;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -143,32 +150,33 @@ body:has(.home-monograph) {
   color: var(--night-muted);
 }
 
-/* Full-bleed illustrated hero from y=0 */
+/* Full-bleed illustrated hero melted seamlessly onto #F5F4EE cotton print paper */
 .hm-hero {
   position: relative;
-  min-height: clamp(560px, 84vh, 820px);
+  min-height: clamp(580px, 84vh, 840px);
   width: 100%;
   display: flex;
   align-items: center;
-  background-color: #E7EEF5;
+  background-color: #F5F4EE;
   background-image: url('/art/home-hero.jpg');
   background-size: cover;
   background-position: right center;
   overflow: hidden;
 }
 
-/* Soft atmospheric fade ONLY on the left edge for mobile legibility, keeping art vivid */
 .hm-hero::before {
   content: '';
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(244, 247, 251, 0.85) 0%, rgba(244, 247, 251, 0) 104px),
+    linear-gradient(180deg, rgba(245, 244, 238, 0.88) 0%, rgba(245, 244, 238, 0) 110px),
+    linear-gradient(0deg, #F5F4EE 0%, rgba(245, 244, 238, 0) 90px),
     linear-gradient(
       90deg,
-      rgba(242, 247, 252, 0.88) 0%,
-      rgba(242, 247, 252, 0.62) 38%,
-      rgba(242, 247, 252, 0.0) 64%
+      rgba(245, 244, 238, 0.96) 0%,
+      rgba(245, 244, 238, 0.8) 38%,
+      rgba(245, 244, 238, 0.14) 66%,
+      rgba(245, 244, 238, 0.08) 100%
     );
   pointer-events: none;
 }
@@ -178,30 +186,30 @@ body:has(.home-monograph) {
   z-index: 2;
   width: min(var(--max), calc(100% - 2 * var(--gutter)));
   margin-inline: auto;
-  padding: 96px 0 84px;
+  padding: 104px 0 88px;
 }
 
 .hm-hero-copy {
-  max-width: 540px;
+  max-width: 560px;
 }
 
 .hm-hero h1 {
   font-family: var(--serif);
-  font-size: clamp(2.75rem, 5.6vw, 4.75rem);
-  font-weight: 500;
-  line-height: 0.98;
-  letter-spacing: -0.03em;
+  font-size: clamp(3.15rem, 6.2vw, 5.4rem);
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.025em;
   color: var(--ink);
-  margin: 0 0 22px;
+  margin: 0 0 24px;
   text-wrap: balance;
 }
 
 .hm-hero p {
   font-family: var(--sans);
   font-size: var(--hm-body);
-  line-height: 1.6;
+  line-height: 1.65;
   color: var(--ink-soft);
-  margin: 0 0 28px;
+  margin: 0 0 30px;
   max-width: 44ch;
 }
 
@@ -210,14 +218,14 @@ body:has(.home-monograph) {
   align-items: center;
   gap: 8px;
   background: var(--accent);
-  color: #FFFFFF;
+  color: #FBFBF7;
   font-family: var(--sans);
   font-size: var(--hm-sm);
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
-  padding: 12px 22px;
+  padding: 13px 24px;
   border-radius: 3px;
-  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hm-primary-btn:hover {
@@ -225,7 +233,7 @@ body:has(.home-monograph) {
   color: #FFFFFF;
 }
 
-/* Editorial container & bands */
+/* Editorial bands */
 .hm-wrap {
   width: min(var(--max), calc(100% - 2 * var(--gutter)));
   margin-inline: auto;
@@ -244,10 +252,10 @@ body:has(.home-monograph) {
 .hm-band-night {
   background: var(--night);
   color: var(--night-ink);
-  padding-block: clamp(64px, 8vw, 96px);
+  padding-block: clamp(68px, 8.5vw, 100px);
 }
 
-/* Asymmetric intro + ruled parameter table (Dolomites vid_03) */
+/* Asymmetric intro + ruled parameter table */
 .hm-intro-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr);
@@ -261,15 +269,15 @@ body:has(.home-monograph) {
 .hm-night-head h2 {
   font-family: var(--serif);
   font-size: var(--hm-h);
-  font-weight: 500;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   margin: 0 0 20px;
   color: var(--ink);
 }
 
 .hm-intro-prose p {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: var(--hm-body);
   line-height: 1.72;
   color: var(--ink-soft);
@@ -278,14 +286,14 @@ body:has(.home-monograph) {
 }
 
 .hm-params {
-  border-top: 2px solid var(--rule-strong);
+  border-top: 2px solid var(--accent);
   padding-top: 14px;
 }
 
 .hm-params h3 {
   font-family: var(--sans);
   font-size: var(--hm-sm);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ink);
   margin: 0 0 14px;
 }
@@ -316,7 +324,7 @@ body:has(.home-monograph) {
   text-align: right;
 }
 
-/* Interactive Transect Band (Dolomites vid_04) */
+/* Museum Exhibition Transect Band */
 .hm-transect-head {
   display: flex;
   flex-wrap: wrap;
@@ -332,7 +340,7 @@ body:has(.home-monograph) {
 
 .hm-seg {
   display: inline-flex;
-  background: #FFFFFF;
+  background: var(--paper-bright);
   border: 1px solid var(--rule);
   border-radius: 3px;
   overflow: hidden;
@@ -346,19 +354,19 @@ body:has(.home-monograph) {
   background: transparent;
   border: 0;
   border-radius: 0;
-  padding: 9px 16px;
+  padding: 10px 16px;
   cursor: pointer;
   transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hm-seg button:hover {
   color: var(--ink);
-  background: #F4F7FA;
+  background: var(--paper);
 }
 
 .hm-seg button[aria-checked='true'] {
   background: var(--ink);
-  color: #FFFFFF;
+  color: var(--paper-bright);
 }
 
 .hm-transect-grid {
@@ -368,25 +376,32 @@ body:has(.home-monograph) {
   align-items: center;
 }
 
+/* Gallery print frame for the specimen illustration */
+.hm-transect-plate {
+  background: var(--paper-bright);
+  padding: 18px;
+  border: 1px solid var(--rule);
+}
+
 .hm-transect-plate img {
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid var(--rule);
 }
 
 .hm-transect-copy h3 {
-  font-family: var(--sans);
-  font-size: var(--hm-body);
-  font-weight: 700;
+  font-family: var(--serif);
+  font-size: var(--hm-h);
+  font-weight: 600;
+  line-height: 1.12;
   color: var(--ink);
-  margin: 0 0 12px;
+  margin: 0 0 14px;
 }
 
 .hm-transect-copy p {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: var(--hm-body);
-  line-height: 1.7;
+  line-height: 1.68;
   color: var(--ink-soft);
   margin: 0 0 20px;
 }
@@ -395,12 +410,12 @@ body:has(.home-monograph) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 20px;
+  margin-top: 22px;
   font-size: var(--hm-sm);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--accent);
   text-decoration: none;
-  border-bottom: 1px solid #9EB8EE;
+  border-bottom: 1.5px solid var(--accent);
   padding-bottom: 3px;
   transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -410,7 +425,7 @@ body:has(.home-monograph) {
   border-color: var(--ink);
 }
 
-/* Filterable Field Index Table (Dolomites vid_10) */
+/* Filterable Field Index Table */
 .hm-index-head {
   margin-bottom: 24px;
 }
@@ -433,7 +448,7 @@ body:has(.home-monograph) {
 
 .hs-filters {
   display: inline-flex;
-  background: #FFFFFF;
+  background: var(--paper-bright);
   border: 1px solid var(--rule);
   border-radius: 3px;
   overflow: hidden;
@@ -447,19 +462,19 @@ body:has(.home-monograph) {
   background: transparent;
   border: 0;
   border-radius: 0;
-  padding: 9px 16px;
+  padding: 10px 16px;
   cursor: pointer;
   transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hs-filters button:hover {
   color: var(--ink);
-  background: #F4F7FA;
+  background: var(--paper);
 }
 
 .hs-filters button[aria-checked='true'] {
   background: var(--ink);
-  color: #FFFFFF;
+  color: var(--paper-bright);
 }
 
 .hs-count {
@@ -475,7 +490,7 @@ body:has(.home-monograph) {
   border-top: 2px solid var(--rule-strong);
   border-bottom: 1px solid var(--rule);
   font-size: var(--hm-sm);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--muted);
 }
 
@@ -489,8 +504,8 @@ body:has(.home-monograph) {
   grid-template-columns: minmax(0, 1.6fr) 150px 120px 110px;
   gap: 20px;
   align-items: center;
-  padding: 20px 8px;
-  margin-inline: -8px;
+  padding: 22px 10px;
+  margin-inline: -10px;
   border-bottom: 1px solid var(--rule);
   text-decoration: none;
   color: inherit;
@@ -498,16 +513,16 @@ body:has(.home-monograph) {
 }
 
 .hs-essay:hover {
-  background: #F6F9FC;
+  background: var(--paper-bright);
 }
 
 .hs-essay-main h3 {
   font-family: var(--sans);
   font-size: var(--hm-body);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.35;
   color: var(--ink);
-  margin: 0 0 4px;
+  margin: 0 0 5px;
   transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -516,12 +531,12 @@ body:has(.home-monograph) {
 }
 
 .hs-essay-main p {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: var(--hm-sm);
   line-height: 1.55;
   color: var(--muted);
   margin: 0;
-  max-width: 56ch;
+  max-width: 58ch;
 }
 
 .hs-essay-kind,
@@ -541,14 +556,18 @@ body:has(.home-monograph) {
   width: 18px;
   height: 18px;
   border-radius: 2px;
-  background: #E8EEF5;
+  background: #E2E3DA;
 }
 
 .hs-depth-cells i.is-on {
+  background: var(--cobalt);
+}
+
+.hs-essay:hover .hs-depth-cells i.is-on {
   background: var(--accent);
 }
 
-/* Deep-Marine Night Showcase Band (Dolomites vid_08-09) */
+/* Obsidian Night Showcase Band */
 .hm-night-head {
   padding-bottom: 24px;
   border-bottom: 1px solid var(--night-rule);
@@ -561,7 +580,7 @@ body:has(.home-monograph) {
 }
 
 .hm-night-head p {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: var(--hm-body);
   color: var(--night-muted);
   margin: 0;
@@ -576,7 +595,7 @@ body:has(.home-monograph) {
 }
 
 .hm-night-workbench {
-  background: #FFFFFF;
+  background: var(--paper-bright);
   color: var(--ink);
   padding: 20px;
   border-radius: 4px;
@@ -600,30 +619,22 @@ body:has(.home-monograph) {
   border-top: 0;
 }
 
-.hm-night-story img {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin-bottom: 16px;
-  border: 1px solid var(--night-rule);
-}
-
 .hm-night-story h3 {
   font-family: var(--serif);
   font-size: var(--hm-h);
-  font-weight: 500;
-  line-height: 1.2;
+  font-weight: 600;
+  line-height: 1.12;
   color: var(--night-ink);
   margin: 0 0 10px;
   transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hm-night-story:hover h3 {
-  color: #82A8FF;
+  color: #F06A43;
 }
 
 .hm-night-story p {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: var(--hm-body);
   line-height: 1.65;
   color: var(--night-muted);
@@ -632,13 +643,13 @@ body:has(.home-monograph) {
 
 .hm-night-link {
   font-size: var(--hm-sm);
-  font-weight: 600;
-  color: #82A8FF;
+  font-weight: 700;
+  color: #F06A43;
 }
 
-/* Colophon Footer (Dolomites vid_12) */
+/* Colophon Footer */
 .hm-footer {
-  background: var(--tint);
+  background: var(--glaze);
   border-top: 1px solid var(--rule);
   padding-block: 52px 64px;
 }
@@ -661,9 +672,14 @@ body:has(.home-monograph) {
 .hm-footer p {
   font-size: var(--hm-sm);
   line-height: 1.65;
-  color: var(--muted);
+  color: var(--ink-soft);
   margin: 0;
   max-width: 56ch;
+}
+
+.hm-footer p a {
+  color: var(--cobalt);
+  font-weight: 500;
 }
 
 .hm-footer-right {
@@ -682,7 +698,7 @@ body:has(.home-monograph) {
 
 .hm-footer-links a {
   color: var(--accent);
-  font-weight: 500;
+  font-weight: 700;
   text-decoration: none;
 }
 
@@ -723,9 +739,9 @@ body:has(.home-monograph) {
   .hm-hero::before {
     background: linear-gradient(
       180deg,
-      rgba(242, 247, 252, 0.9) 0%,
-      rgba(242, 247, 252, 0.78) 58%,
-      rgba(242, 247, 252, 0.25) 100%
+      rgba(245, 244, 238, 0.92) 0%,
+      rgba(245, 244, 238, 0.82) 58%,
+      rgba(245, 244, 238, 0.28) 100%
     );
   }
   .hs-table-head {
@@ -749,7 +765,7 @@ body:has(.home-monograph) {
     display: none;
   }
   .hm-brand {
-    font-size: 1.0625rem;
+    font-size: 1rem;
   }
 }
 

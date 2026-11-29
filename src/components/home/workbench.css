@@ -5,15 +5,15 @@
   justify-content: space-between;
   align-items: center;
   gap: 14px;
-  font: 400 0.875rem/1.5 'Inclusive Sans', sans-serif;
-  color: #4E5969;
+  font: 400 0.875rem/1.5 'Satoshi', sans-serif;
+  color: #525E6F;
 }
 .workbench-caption {
   padding: 0 4px 10px;
 }
 .workbench-caption span:first-child {
-  color: #0E131A;
-  font-weight: 500;
+  color: #162030;
+  font-weight: 700;
 }
 .workbench-controls {
   padding: 14px 4px 0;
@@ -24,19 +24,19 @@
   flex-shrink: 0;
 }
 .workbench-controls button {
-  font: 500 0.875rem/1.4 'Inclusive Sans', sans-serif;
-  color: #174EA6;
+  font: 700 0.875rem/1.4 'Satoshi', sans-serif;
+  color: #C44522;
   background: none;
   border: 0;
-  border-bottom: 1px solid #9BB7E3;
+  border-bottom: 1.5px solid #C44522;
   border-radius: 0;
   padding: 3px 0;
   cursor: pointer;
   transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .workbench-controls button:hover {
-  color: #0E131A;
-  border-color: #0E131A;
+  color: #162030;
+  border-color: #162030;
   background: none;
 }
 .agent-demo .ss-stage { background: transparent; overflow: hidden; }
