@@ -112,6 +112,7 @@ body:has(.home-monograph) {
 .end { padding:24px 0; border-top:1px solid #c6cddb; font-size:14px }
 
 @media(max-width:1100px) {
+  .hero h1 { line-height:1.1 }
   .wrap { width:91% }
   .bar, .bar nav { gap:24px }
   .hm-transect-head { align-items:start; flex-direction:column }
