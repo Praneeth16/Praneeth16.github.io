@@ -1,7 +1,7 @@
 ---
 import { ArrowLeft, ArrowRight, Rotate3D } from 'lucide-react';
 ---
-<figure class="plot">
+<figure class="knot-figure">
   <div class="plate">
     <svg class="guides" viewBox="0 0 620 468" fill="none" aria-hidden="true">
       <g stroke="currentColor" stroke-width=".85">
@@ -32,7 +32,7 @@ import { ArrowLeft, ArrowRight, Rotate3D } from 'lucide-react';
 
 <script>
   import { knots, project } from './knot';
-  const canvas = document.querySelector<HTMLCanvasElement>('.plot canvas')!;
+  const canvas = document.querySelector<HTMLCanvasElement>('.knot-figure canvas')!;
   const ctx = canvas.getContext('2d')!;
   const caption = document.querySelector<HTMLElement>('.plot-controls span')!;
   const buttons = document.querySelectorAll<HTMLButtonElement>('.plot-controls button');

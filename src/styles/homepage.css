@@ -15,11 +15,11 @@ body:has(.home-monograph) {
 .home-monograph :where(h1,h2,h3,p,figure,dl,dd) { margin: 0 }
 .home-monograph a { color: inherit; text-decoration: none }
 .home-monograph a:hover { color: var(--accent) }
-.home-monograph h2 { font-size: clamp(36px,3.2vw,48px); letter-spacing: -.055em; line-height: 1.1; font-weight: 460 }
+.home-monograph h2 { font-size: clamp(36px,3.2vw,48px); letter-spacing: -.031em; line-height: 1.1; font-weight: 460 }
 .wrap { width: min(88%, 1280px); margin-inline: auto }
 .masthead { background: var(--paper); position: sticky; top: 0; z-index: 10 }
 .bar, .bar nav, .wordmark, .socials a, .actions, .actions a, .section-title, .text-link, .end,
-.plot figcaption, .plot-controls, .drag, .plot-controls button, .hm-transect-head, .hs-filter-row,
+.knot-figure figcaption, .plot-controls, .drag, .plot-controls button, .hm-transect-head, .hs-filter-row,
 .hm-link-arrow, .about-grid nav a { display: flex; align-items: center }
 .bar { height: 84px; border-bottom: 1px solid var(--rule); font-weight: 700; gap: 34px }
 .wordmark { gap: 12px; margin-right: auto; font-size: 22px; font-weight: 900; letter-spacing: -.045em }
@@ -30,28 +30,29 @@ body:has(.home-monograph) {
 .bar .socials { gap: 21px }
 .socials::before { content: ''; height: 22px; width: 1px; background: var(--rule); margin-right: 12px }
 
-.hero { display: grid; grid-template-columns: 47% 53%; align-items: center; padding-block: clamp(30px,3vw,48px) clamp(44px,4vw,68px) }
+.hero { display: grid; grid-template-columns: 47% 53%; align-items: center; padding-block: clamp(24px,2vw,36px) clamp(32px,3vw,48px) }
 .lede { padding-block: 26px }
-.eyebrow, .kind, .plot figcaption, .hs-essay-date, .hs-count {
+.eyebrow, .kind, .knot-figure figcaption, .hs-essay-date, .hs-count {
   font: 400 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase;
 }
 .eyebrow { display: flex; gap: 11px; align-items: center; margin-bottom: 27px; letter-spacing: .11em }
 .eyebrow::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--orange) }
-.hero h1 { margin-left: -.038em; font-size: clamp(54px, 7.55vw, 110px); line-height: .93; font-weight: 480; letter-spacing: -.072em }
-.hero h1 em { color: var(--accent); font: italic 600 1.15em/.83 'Cormorant Garamond', Georgia, serif; letter-spacing: -.055em }
+.hero h1 { margin-left: -.038em; font-size: clamp(54px, 8vw, 116px); line-height: .97; font-weight: 480; letter-spacing: -.014em; word-spacing: .018em }
+.hero h1 em { color: var(--accent); font: italic 600 1.15em/.83 'Cormorant Garamond', Georgia, serif; letter-spacing: -.032em; word-spacing: normal }
 .hero h1 span { color: var(--orange) }
 .intro-copy { max-width: min(93%, 475px); margin: 29px 0 32px; color: var(--ink-soft); font-size: clamp(17px,1.4vw,20px); line-height: 1.55; letter-spacing: -.012em; text-wrap: pretty }
 .actions { gap: 14px }
 .actions a { justify-content: center; gap: 10px; font-size: 16px; font-weight: 700; padding: 0 24px; height: 52px; border-radius: 99px; border: 1px solid #bfc1c0; transition: background .2s, color .2s, border-color .2s }
 .actions .primary { background: var(--ink); color: white; border-color: var(--ink); gap: 18px }
 .actions a:hover, .plot-controls button:hover { background: var(--accent); color: white; border-color: var(--accent) }
+.knot-figure { min-width:0 }
 .plate { position: relative; color:#717785; isolation: isolate }
 .plate::before { content:''; position:absolute; inset:0; background:radial-gradient(#bec4ce .72px,transparent .9px) center / 15px 15px; mask-image: radial-gradient(ellipse,black 35%,transparent 78%); z-index:-1 }
 .plate .guides { position:absolute; inset:0; width:100%; height:100%; z-index:-1 }
 .plate canvas, .plate img { display:block; width:100%; height:auto; touch-action:pan-y; cursor:grab }
 .plate img { mix-blend-mode:multiply }
 .plate canvas:active { cursor:grabbing }
-.plot figcaption { justify-content:space-between; padding: 8px 3.4% 0; font-size:11px; color:var(--muted); letter-spacing:.05em }
+.knot-figure figcaption { justify-content:space-between; padding: 8px 3.4% 0; font-size:11px; color:var(--muted); letter-spacing:.05em }
 .plot-controls { gap:12px; color:var(--ink) }
 .plot-controls button { width:34px; height:34px; padding:0; justify-content:center; border:1px solid var(--rule); border-radius:50%; background:transparent; transition:background .2s,color .2s }
 .plot-controls span { text-align:center; min-width:121px }
@@ -116,7 +117,7 @@ body:has(.home-monograph) {
   .hm-transect-head { align-items:start; flex-direction:column }
   .hm-transect-grid { grid-template-columns:.9fr 1.1fr }
   .hs-table-head, .hs-essay { grid-template-columns:minmax(0,1fr) 108px 112px 62px; gap:14px }
-  .plot figcaption { padding-inline:0; font-size:10px }
+  .knot-figure figcaption { padding-inline:0; font-size:10px }
   .plot-controls { gap:6px }
   .plot-controls span { min-width:106px }
   .actions a { padding:0 19px; height:48px; font-size:15px }
@@ -150,14 +151,14 @@ body:has(.home-monograph) {
   .socials::before { display:none }
   .socials svg { width:19px }
   .bar nav a { padding-block:11px }
-  .hero { grid-template-columns:1fr; gap:22px; padding:40px 0 28px }
+  .hero { grid-template-columns:minmax(0,1fr); gap:22px; padding:40px 0 28px }
   .lede { padding:0 }
-  .hero h1 { font-size:clamp(48px,15.5vw,88px) }
+  .hero h1 { font-size:clamp(48px,16.2vw,88px) }
   .eyebrow { margin-bottom:18px; font-size:10px }
   .intro-copy { max-width:100%; font-size:17px; margin-block:20px }
   .actions a { height:46px; padding:0 20px; font-size:15px }
-  .plot { width:100%; max-width:460px; justify-self:center }
-  .plot figcaption { padding-top:4px }
+  .knot-figure { width:100%; max-width:460px; justify-self:center }
+  .knot-figure figcaption { padding-top:4px }
   .plot-controls button { width:38px; height:38px }
   .section, .about-grid { padding-block:44px }
   .featured { padding:28px 0 44px }
@@ -181,11 +182,17 @@ body:has(.home-monograph) {
 @media(max-width:380px) {
   .wordmark { font-size:17px; gap:5px }
   .bar .socials { gap:12px }
-  .actions a { padding-inline:14px; font-size:14px }
-  .drag { font-size:0; gap:0 }
+  .actions a { font-size:14px }
+  .drag { font-size:9px; gap:4px }
+  .drag svg { display:none }
+  .actions a { padding-inline:12px }
   .section-title .text-link { font-size:12px }
   .section-title h2 { font-size:26px }
   .hm-seg button { flex:1; padding:8px 4px }
+}
+@media(max-width:350px) {
+  .drag { display:none }
+  .actions a { font-size:13px; padding-inline:11px }
 }
 @media(prefers-reduced-motion: reduce) {
   html:has(.home-monograph) { scroll-behavior:auto }
