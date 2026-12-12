@@ -1,4 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="32" fill="#b54c36"/>
-  <text x="32" y="40" text-anchor="middle" font-family="Georgia, serif" font-size="25" fill="#fbf8f1">PP</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="#1b40d9" stroke-width="2.1">
+  <ellipse id="loop" cx="24" cy="24" rx="22" ry="9"/>
+  <use href="#loop" transform="rotate(22.5 24 24)"/>
+  <use href="#loop" transform="rotate(45 24 24)"/>
+  <use href="#loop" transform="rotate(67.5 24 24)"/>
+  <use href="#loop" transform="rotate(90 24 24)"/>
+  <use href="#loop" transform="rotate(112.5 24 24)"/>
+  <use href="#loop" transform="rotate(135 24 24)"/>
+  <use href="#loop" transform="rotate(157.5 24 24)"/>
 </svg>

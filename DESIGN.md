@@ -6,7 +6,13 @@
 - Layout: single 700px measure, sticky header with a reading-progress line, interactive widgets break out to 960px.
 - Motion: none beyond hover and focus.
 
-## Homepage & Looped Transformers Gallery Print System
+## Homepage
+
+- The homepage uses warm paper (#FAF9F5), cobalt (#1B40D9) and orange (#FB5728). Fraunces and italic Cormorant Garamond set the headline, with Satoshi for reading and DM Mono for captions.
+- The torus knot in `src/components/home/Knot.astro` redraws on interaction. Drag or use the arrow keys to rotate it. Home resets the angle. The two buttons change the knot.
+- Featured covers are static inline SVGs in `Cover.astro`. Keep the writing archive, lab and series anchors stable for links from the essays.
+
+## Looped Transformers Gallery Print System
 - Consistent light gallery palette with zero dark sections inside the light UI: warm cotton gallery paper (`#F5F4EE`), bright print sheet (`#FBFBF7`), complementary mineral sea-mist (`#E9F1F3`) and warm Mashiko linen (`#EDE6DA`) alternating bands, deep Prussian indigo ink (`#162030`), cinnabar vermilion primary accent (`#C44522`), ceramic cobalt (`#184E77`), and mineral viridian (`#1B7A78`).
 - Self-hosted typography in `public/fonts/`: `Cormorant Garamond` (500–700 + italic) for editorial display headlines and `Satoshi` (400/500/700/900 with `tabular-nums`) for body prose, navigation, tables, and controls (`DM Mono` strictly for light-surface code blocks).
 - Custom AI-systems ink-and-watercolor illustrations on matching light cotton stock live in `public/art/` (`home-hero.jpg`, `part1-hero.jpg`, `part1-plate-loop.jpg`, `part1-plate-signal.jpg`, `part2-hero.jpg`, `part2-plate-balance.jpg`).

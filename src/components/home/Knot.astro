@@ -1,0 +1,97 @@
+---
+import { ArrowLeft, ArrowRight, Rotate3D } from 'lucide-react';
+---
+<figure class="plot">
+  <div class="plate">
+    <svg class="guides" viewBox="0 0 620 468" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-width=".85">
+        <path d="M16 28h12m-6-6v12M592 28h12m-6-6v12M16 440h12m-6-6v12M592 440h12m-6-6v12"/>
+        <g opacity=".48" stroke-dasharray="3 5">
+          <ellipse cx="310" cy="234" rx="316" ry="99" transform="rotate(-21 310 234)" />
+          <path d="M310 8v452M5 234h610"/>
+        </g>
+      </g>
+      <g fill="var(--orange)">
+        <circle cx="15" cy="347" r="6"/><circle cx="605" cy="121" r="6"/>
+        <circle cx="310" cy="26" r="4"/>
+      </g>
+    </svg>
+    <canvas width="1240" height="936" tabindex="0" role="img"
+      aria-label="A blue torus knot. Drag or use the arrow keys to rotate. Press Home to reset."></canvas>
+    <noscript><img src="/art/part1-plate-signal.jpg" alt="A signal passing through lenses" /></noscript>
+  </div>
+  <figcaption>
+    <div class="plot-controls">
+      <button type="button" aria-label="Previous knot"><ArrowLeft size={16}/></button>
+      <span aria-live="polite" aria-atomic="true">Fig. 01 · Trefoil</span>
+      <button type="button" aria-label="Next knot"><ArrowRight size={16}/></button>
+    </div>
+    <span class="drag"><Rotate3D size={17}/> Drag to rotate</span>
+  </figcaption>
+</figure>
+
+<script>
+  import { knots, project } from './knot';
+  const canvas = document.querySelector<HTMLCanvasElement>('.plot canvas')!;
+  const ctx = canvas.getContext('2d')!;
+  const caption = document.querySelector<HTMLElement>('.plot-controls span')!;
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.plot-controls button');
+  let current = 0;
+  let yaw = 0;
+  let pitch = 0;
+  let pointer: { id: number; x: number; y: number } | undefined;
+  let frame = 0;
+
+  function draw() {
+    frame = 0;
+    const paths = project(current, yaw, pitch);
+    ctx.resetTransform();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.scale(113, 94);
+    ctx.lineWidth = .022;
+    ctx.strokeStyle = 'rgba(22, 61, 223, .92)';
+    ctx.lineJoin = 'round';
+    for (const line of paths) {
+      ctx.beginPath();
+      for (let i = 0; i < line.length; i += 2) ctx.lineTo(line[i], line[i+1]);
+      ctx.closePath();
+      ctx.stroke();
+    }
+  }
+  function rotate(x: number, y: number) {
+    yaw += x;
+    pitch += y;
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+  buttons.forEach((button, i) => button.addEventListener('click', () => {
+    current = (current + (i ? 1 : -1) + knots.length) % knots.length;
+    caption.textContent = 'Fig. 0' + (current+1) + ' · ' + knots[current].name;
+    rotate(-yaw, -pitch);
+  }));
+  canvas.addEventListener('keydown', event => {
+    const steps: Record<string, number[]> = {
+      ArrowLeft: [-.14, 0], ArrowRight: [.14, 0], ArrowUp: [0, -.14],
+      ArrowDown: [0, .14], Home: [-yaw, -pitch]
+    };
+    const step = steps[event.key];
+    if (step) {
+      event.preventDefault();
+      rotate(step[0], step[1]);
+    }
+  });
+  canvas.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    pointer = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (pointer?.id !== e.pointerId) return;
+    const scale = 5 / canvas.clientWidth;
+    rotate((e.clientX-pointer.x)*scale, (e.clientY-pointer.y)*scale);
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+  });
+  canvas.addEventListener('lostpointercapture', () => { pointer = undefined; });
+  draw();
+</script>

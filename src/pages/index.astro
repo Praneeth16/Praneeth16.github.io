@@ -1,4 +1,7 @@
 ---
+import { ArrowDown, ArrowUp, ArrowRight, ArrowUpRight, FlaskConical, Rss } from 'lucide-react';
+import Cover from '../components/home/Cover.astro';
+import Knot from '../components/home/Knot.astro';
 import WritingIndex from '../components/home/WritingIndex';
 import AgentWorkbench from '../components/home/AgentWorkbench';
 import HomeSeriesTransect from '../components/home/HomeSeriesTransect';
@@ -88,6 +91,16 @@ const essays = [
     depth: 3,
   },
 ];
+const picks = [
+  { design:'layers', title:'Looped transformers', label:'Two-part series', href:'#series',
+    teaser:'How can a model run 48 layers while storing the weights for just 24?' },
+  { design:'weights', title:'Can one model fix another?', label:'Experiment', href:'/blog/gepa-edits-weights/',
+    teaser:'A seven-line edit took a model from 7% to 61% on MATH-500. I ran the search twelve times to see how often it worked.' },
+  { design:'network', title:'Before the answer', label:'Visual essay', href:'/blog/how-llms-are-built/',
+    teaser:'Follow a prompt through 16 animated scenes, from the first token to the first word the model writes.' },
+] as const;
+const github = 'https://github.com/Praneeth16';
+const linkedin = 'https://www.linkedin.com/in/praneeth-paikray/';
 ---
 
 <!doctype html>
@@ -99,12 +112,12 @@ const essays = [
       name="description"
       content="Plain technical writing, interactive neural architecture diagrams, and Databricks GPU serving experiments by Praneeth Paikray."
     />
-    <meta name="theme-color" content="#f5f4ee" />
+    <meta name="theme-color" content="#faf9f5" />
     <link rel="canonical" href="https://praneeth16.github.io/" />
     <link rel="alternate" type="application/rss+xml" title="Praneeth Paikray" href="/rss.xml" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Praneeth Paikray | AI systems, taken apart and measured" />
+    <meta property="og:title" content="Praneeth Paikray | AI systems, inside out" />
     <meta
       property="og:description"
       content="Plain technical writing, interactive neural architecture diagrams, and Databricks GPU serving experiments by Praneeth Paikray."
@@ -112,215 +125,108 @@ const essays = [
     <meta property="og:url" content="https://praneeth16.github.io/" />
     <meta property="og:image" content="https://praneeth16.github.io/art/home-hero.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <title>Praneeth Paikray | AI systems, taken apart and measured</title>
+    <title>Praneeth Paikray | AI systems, inside out</title>
+    <link rel="preload" href="/fonts/cormorant-600-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/satoshi-500.woff2" as="font" type="font/woff2" crossorigin />
+    <noscript><style>.plot canvas, .plot figcaption, .plot .guides, .hs-filter-row, .hm-seg, .workbench-controls {display:none}</style></noscript>
   </head>
-  <body>
-    <div class="home-monograph" id="top">
-      <header class="hm-nav" id="hm-nav">
-        <div class="hm-nav-inner">
-          <a class="hm-brand" href="/">Praneeth Paikray</a>
-          <nav class="hm-links" aria-label="Primary navigation">
-            <a href="#series">Looped series</a>
-            <a href="#writing-title">Articles</a>
+  <body id="top">
+    <div class="home-monograph">
+      <a class="skip-link" href="#content">Skip to content</a>
+      <header class="masthead">
+        <div class="wrap bar">
+          <a href="#top" class="wordmark"><img src="/favicon.svg" width="39" height="39" alt=""/>Praneeth Paikray</a>
+          <nav aria-label="Main">
+            <a href="#writing-title">Writing</a>
             <a href="#lab">Interactive lab</a>
             <a href="#colophon">About</a>
           </nav>
-          <span class="hm-readout" id="hm-readout">AI systems and serving</span>
+          <nav class="socials" aria-label="Elsewhere">
+            <a href={github} aria-label="GitHub" title="GitHub">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.57.11.78-.24.78-.55v-2.14c-3.2.7-3.87-1.35-3.87-1.35-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.11-.74.4-1.25.73-1.53-2.56-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.43-2.69 5.4-5.26 5.69.42.36.79 1.06.79 2.14v3.13c0 .31.2.67.79.55A11.5 11.5 0 0 0 12 .7Z"/>
+              </svg>
+            </a>
+            <a href={linkedin} aria-label="LinkedIn" title="LinkedIn">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M3 1h18a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2ZM6.3 4.1a1.85 1.85 0 1 0 0 3.7 1.85 1.85 0 0 0 0-3.7ZM4.7 9.4v10.3h3.2V9.4Zm5.2 0v10.3h3.2v-5.1c0-1.3.24-2.6 1.91-2.6s1.66 1.5 1.66 2.69v5.01h3.2v-5.65c0-2.77-.59-4.9-3.83-4.9-1.54 0-2.59.85-3.02 1.65V9.4Z"/>
+              </svg>
+            </a>
+            <a href="/rss.xml" aria-label="RSS feed" title="RSS feed"><Rss size={21} strokeWidth={2.4}/></a>
+          </nav>
         </div>
       </header>
-
-      <main>
-        <section class="hm-hero" data-readout="AI systems and serving" aria-labelledby="home-heading">
-          <div class="hm-hero-inner">
-            <div class="hm-hero-copy">
-              <h1 id="home-heading">AI systems, taken apart and measured.</h1>
-              <p>
-                Plain technical articles, interactive architecture diagrams, and Databricks GPU
-                serving experiments by Praneeth Paikray.
-              </p>
-              <a class="hm-primary-btn" href="/blog/looped-transformers-part-1/">
-                Read the looped transformers series
+      <main id="content" class="wrap">
+        <section class="hero" aria-labelledby="home-heading">
+          <div class="lede">
+            <p class="eyebrow">Field notes on AI engineering</p>
+            <h1 id="home-heading">AI systems,<br/><em>inside out<span>.</span></em></h1>
+            <p class="intro-copy">I’m Praneeth, an AI Solutions Architect at Databricks.
+              My interactive essays and experiments show how AI models work and what it costs to run them.</p>
+            <div class="actions">
+              <a class="primary" href="#writing-title">Browse writing <ArrowDown size={18}/></a>
+              <a class="secondary" href="#lab"><FlaskConical size={18}/> Open lab</a>
+            </div>
+          </div>
+          <Knot />
+        </section>
+        <section class="featured" aria-labelledby="picks">
+          <div class="section-title">
+            <h2 id="picks">Selected work</h2>
+            <a class="text-link" href="#writing-title">View all writing <ArrowRight size={18}/></a>
+          </div>
+          <div class="picks">
+            {picks.map(pick => (
+              <a class="pick" href={pick.href}>
+                <div class="print"><Cover design={pick.design}/></div>
+                <span class="kind">{pick.label}</span>
+                <h3>{pick.title} <ArrowUpRight size={21}/></h3>
+                <p>{pick.teaser}</p>
               </a>
-            </div>
+            ))}
           </div>
         </section>
-
-        <section class="hm-band" data-readout="Overview, AI engineering" aria-labelledby="overview-title">
-          <div class="hm-wrap hm-intro-grid">
-            <div class="hm-intro-prose">
-              <h2 id="overview-title">How I study models and serving systems</h2>
-              <p>
-                Most writing about language models stays at high level summaries or benchmark
-                tables. I work on production AI systems at Databricks, and I write these articles to
-                trace how a model actually runs from input tokens to GPU memory and serving cost.
-              </p>
-              <p>
-                Every study here pairs clear explanations with interactive diagrams and runnable
-                checks. You can step through layer passes, inspect evaluation rules, and adjust GPU
-                assumptions yourself instead of taking any claim on faith.
-              </p>
-            </div>
-
-            <aside class="hm-params" aria-label="Profile details">
-              <h3>Profile details</h3>
-              <dl class="hm-kv-list">
-                <div>
-                  <dt>Role</dt>
-                  <dd>AI Solutions Architect, Databricks</dd>
-                </div>
-                <div>
-                  <dt>Topics</dt>
-                  <dd>Language models, agents, GPU serving</dd>
-                </div>
-                <div>
-                  <dt>Current series</dt>
-                  <dd>Looped transformers (Parts 1 and 2)</dd>
-                </div>
-                <div>
-                  <dt>Method</dt>
-                  <dd>Dissect, benchmark, explain plainly</dd>
-                </div>
-              </dl>
-            </aside>
-          </div>
+        <section class="section" id="series" aria-labelledby="series-heading">
+          <HomeSeriesTransect client:visible />
         </section>
-
-        <section
-          class="hm-band hm-band-tint"
-          id="series"
-          data-readout="Series, looped transformers"
-          aria-labelledby="series-heading"
-        >
-          <div class="hm-wrap">
-            <HomeSeriesTransect client:visible />
-          </div>
+        <section class="section archive" id="writing-title" aria-labelledby="index-heading">
+          <h2 id="index-heading">All writing</h2>
+          <WritingIndex essays={essays} client:visible />
         </section>
-
-        <section
-          class="hm-band"
-          id="writing-title"
-          data-readout="Articles, 8 pieces"
-          aria-labelledby="index-heading"
-        >
-          <div class="hm-wrap">
-            <div class="hm-index-head">
-              <h2 id="index-heading">Articles and experiments</h2>
-              <p>
-                Eight visual explanations, model dissections, and Databricks benchmarks ordered from
-                newest to oldest.
-              </p>
-            </div>
-            <WritingIndex essays={essays} client:visible />
-          </div>
-        </section>
-
-        <section
-          class="hm-band-night"
-          id="lab"
-          data-readout="Interactive AI lab"
-          aria-labelledby="lab-title"
-        >
-          <div class="hm-wrap">
-            <div class="hm-night-head">
-              <h2 id="lab-title">Interactive AI experiments</h2>
-              <p>
-                Live evaluation traces, weight editing runs, and step by step model diagrams you can
-                inspect directly in the browser.
-              </p>
-            </div>
-
-            <div class="hm-night-grid">
-              <div class="hm-night-workbench">
-                <AgentWorkbench client:visible />
-              </div>
-
-              <div class="hm-night-stories">
-                <a class="hm-night-story" href="/blog/how-llms-are-built/">
-                  <h3>Before the answer</h3>
-                  <p>
-                    Sixteen animated drawings following one prompt from raw text and tokenization
-                    through attention matrices, cluster training, and the first generated word.
-                  </p>
-                  <span class="hm-night-link">Open the visual guide →</span>
-                </a>
-
-                <a class="hm-night-story" href="/blog/gepa-edits-weights/">
-                  <h3>Can one model fix another by editing its weights?</h3>
-                  <p>
-                    A 7 line script edited 13 layers of a small open model and lifted its MATH-500
-                    score from 7% to 61% without training. Five interactive scenes show how the
-                    search works and where it breaks.
-                  </p>
-                  <span class="hm-night-link">Inspect the twelve runs →</span>
-                </a>
-
-                <a class="hm-night-story" href="/blog/databricks-for-agents/">
-                  <h3>Databricks is Databricks for agents</h3>
-                  <p>
-                    A system level map of execution, context, MLflow evaluation, AI Runtime, and
-                    open model serving for teams shipping agents in production.
-                  </p>
-                  <span class="hm-night-link">Explore the platform map →</span>
-                </a>
-              </div>
+        <section class="section" id="lab" aria-labelledby="lab-title">
+          <h2 id="lab-title">Interactive lab</h2>
+          <div class="lab-grid">
+            <AgentWorkbench client:visible />
+            <div class="experiments">
+              <a href="/blog/how-llms-are-built/"><h3>Trace a prompt <ArrowUpRight/></h3>
+                <p>Step through tokenization, attention and the next word prediction.</p></a>
+              <a href="/blog/gepa-edits-weights/"><h3>Compare twelve runs <ArrowUpRight/></h3>
+                <p>See how changing the seed affects a weight edit on MATH-500.</p></a>
+              <a href="/blog/databricks-for-agents/"><h3>Explore the agent stack <ArrowUpRight/></h3>
+                <p>Trace an agent from context and execution to evaluation and serving on Databricks.</p></a>
             </div>
           </div>
         </section>
       </main>
-
-      <footer class="hm-footer" id="colophon" data-readout="About, Praneeth Paikray">
-        <div class="hm-wrap hm-footer-grid">
-          <div>
-            <h2>About this site</h2>
-            <p>
-              Written and engineered by Praneeth Paikray, AI Solutions Architect at Databricks.
-              These notes and benchmarks are personal work, and views are my own. You can also view
-              a small side project on interactive rendering at{' '}
-              <a href="/pocket-bengaluru/">Pocket Bengaluru</a>.
-            </p>
-          </div>
-          <div class="hm-footer-right">
-            <nav class="hm-footer-links" aria-label="Elsewhere">
-              <a href="#top">Return to top</a>
-              <a href="https://github.com/Praneeth16">GitHub</a>
-              <a href="https://www.linkedin.com/in/praneeth-paikray/">LinkedIn</a>
-              <a href="/rss.xml">RSS</a>
+      <footer id="colophon">
+        <div class="wrap">
+          <div class="about-grid">
+            <div><h2 id="about-title">About me</h2>
+              <p>I’m Praneeth Paikray, an AI Solutions Architect at Databricks. I write about the questions that come up when I build AI systems. Which layers run twice? What fits on one GPU? How often does a result hold up?</p>
+              <p>These are my personal notes and experiments. The views here are my own.</p>
+            </div>
+            <nav aria-label="More from Praneeth">
+              <a href={github}>GitHub <ArrowUpRight/></a>
+              <a href={linkedin}>LinkedIn <ArrowUpRight/></a>
+              <a href="/pocket-bengaluru/">Pocket Bengaluru <ArrowUpRight/></a>
+              <a href="/rss.xml">RSS feed <Rss/></a>
             </nav>
-            <span>© 2026 Praneeth Paikray</span>
+          </div>
+          <div class="end"><span>© {new Date().getFullYear()} Praneeth Paikray</span>
+            <a href="#top" class="text-link">Back to top <ArrowUp size={17}/></a>
           </div>
         </div>
       </footer>
     </div>
-
-    <script is:inline>
-      (() => {
-        const nav = document.getElementById('hm-nav');
-        const readout = document.getElementById('hm-readout');
-        const nightEl = document.querySelector('[data-night="true"]');
-        const sections = Array.from(document.querySelectorAll('[data-readout]'));
-
-        const updateNav = () => {
-          if (!nav) return;
-          nav.classList.toggle('is-scrolled', window.scrollY > 40);
-          if (nightEl) {
-            const rect = nightEl.getBoundingClientRect();
-            const overNight = rect.top <= 64 && rect.bottom >= 64;
-            nav.classList.toggle('is-night', overNight);
-          }
-          if (readout) {
-            for (let i = sections.length - 1; i >= 0; i--) {
-              const r = sections[i].getBoundingClientRect();
-              if (r.top <= 160) {
-                readout.textContent = sections[i].getAttribute('data-readout') || '';
-                break;
-              }
-            }
-          }
-        };
-
-        window.addEventListener('scroll', updateNav, { passive: true });
-        updateNav();
-      })();
-    </script>
   </body>
 </html>
