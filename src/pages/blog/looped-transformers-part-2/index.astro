@@ -48,7 +48,7 @@ const labels = ['Install notebook packages','Check the GPU and download the mode
     <h2 id="sweep-title">Where the memory goes</h2>
     <p><a href="/blog/looped-transformers-part-1/">Part 1</a> explained why 24 stored layers turn into 48 visits. For serving, the important moment comes between visits 18 and 19.</p>
     <p>At visit 18, the decoder finishes its first trip through the middle. At visit 19, it returns to layer 6. The weights are already there, but this time the layer can read messages from the first pass. It needs a separate record of what it saw.</p>
-    <Part2ArchitectureStepper client:visible/>
+    <Part2ArchitectureStepper client:load/>
     <p>As the model generates more tokens, it reuses earlier attention keys and values. This saved history is the <strong>KV cache</strong>. Mini keeps separate KV and short-convolution state for each of the 48 visits.</p>
     <p>That doesn’t mean keeping 48 full copies of the prompt. Five out of every six layers use a recent window of tokens. The sixth can attend to the full history. Across 48 visits, that’s <strong>40 windowed and eight full-history visits</strong>. Longer inputs and more simultaneous requests still need more memory.</p>
     <details>
@@ -110,7 +110,7 @@ const labels = ['Install notebook packages','Check the GPU and download the mode
     <p>Say you rent one GPU for $7 an hour. It finishes 500 invoices an hour. You switch models and it can now finish 1,500. But your queue still gets just 500 invoices an hour.</p>
     <p class="takeaway">You still pay $7 to process 500 invoices. That’s $14 per 1,000 before any fallback charges. You gained capacity. Your bill didn’t change.</p>
     <p>That’s why I’d run the comparison two ways. First compare how much work each model can handle while busy. Then give both models the same incoming traffic and see how much of that capacity you actually use.</p>
-    <DatabricksCostExplorer client:visible/>
+    <DatabricksCostExplorer client:load/>
     <h3>Try these two changes</h3>
     <ol class="steps">
       <li><strong>Start with invoice extraction.</strong> At 40% busy time, the example estimates $8.67 for the baseline and $3.21 for Mini. Select “Same requests per hour” and leave demand at 500. The totals move to $14.24 and $14.16. The eight-cent difference comes entirely from fallback calls.</li>

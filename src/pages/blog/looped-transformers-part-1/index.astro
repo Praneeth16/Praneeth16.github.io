@@ -67,7 +67,7 @@ const results = [
     </figure>
     <p>If every pass started with exactly the same inputs and ran the same deterministic operations, you’d get the same result three times. So what changes?</p>
     <p>The opening layers, called the <strong>prelude</strong>, give all three passes the same starting point. From the second pass onward, the middle layers can also read a <strong>message</strong> from the previous pass. A learned gate controls how much of that information gets through. The closing layers, the <strong>coda</strong>, use the final pass to prepare the next prediction. <a href={sources[0][1]}>Thinking Machines describes the design here.</a></p>
-    <InteractiveLoopPlate client:visible/>
+    <InteractiveLoopPlate client:load/>
     <p>Think of rereading the invoice with your first set of notes beside you. The original text is still there. Your notes can change which detail you notice. We can inspect the model’s messages, but we can’t label pass one “read the bill” and pass two “subtract the deposit.” The model learns how to divide the work.</p>
     <details>
       <summary>Where does a message enter the calculation?</summary>
@@ -116,7 +116,7 @@ const results = [
   <section id="evolution">
     <h2 id="evo-title">Where looping began</h2>
     <p>Researchers have been separating the number of layers from the number of times they run since the early days of transformers. Two choices matter here. Can layers share weights? And can different tokens stop at different depths?</p>
-    <Part1EvolutionStepper client:visible/>
+    <Part1EvolutionStepper client:load/>
     <p>The <a href={sources[6][1]}>Universal Transformer</a> explored adaptive stopping. <a href={sources[7][1]}>ALBERT</a> showed how a fixed-depth encoder could share parameters. More recently, <a href={sources[8][1]}>Huginn</a> and <a href={sources[9][1]}>Ouro</a> explored recurrent computation in language models.</p>
     <p>Mini makes a practical choice. A simple comma and the first digit of our invoice balance both get three passes. A serving engine can schedule the same sequence of layers for every token, even if some could have done with less work.</p>
   </section>
