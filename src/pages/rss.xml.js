@@ -9,7 +9,7 @@ export async function GET(context) {
     site: context.site,
     items: [
       {
-        title: 'Looped Transformers, Part 1: Reusing weights without skipping the work',
+        title: 'Looped transformers, Part 1 · How 24 layers do 48 steps',
         description:
           'How Transformers moved from fixed layer stacks to looped Mixture-of-Experts cores, what changes across passes, and why stored parameters never predict serving cost.',
         pubDate: new Date('2026-11-27T00:00:00Z'),
@@ -17,9 +17,9 @@ export async function GET(context) {
         categories: ['Transformers', 'Looped LLMs', 'Architecture'],
       },
       {
-        title: 'Looped Transformers, Part 2: Running Inkling 2 Mini on Databricks AI Runtime',
+        title: 'Looped transformers, Part 2 · Inkling 2 Mini on Databricks',
         description:
-          'Tracing the 24-physical to 48-logical layer pass, deploying on Databricks Custom LLM Serving, and modeling break-even serving economics across four enterprise workloads.',
+          'Try an invoice check on Databricks AI Runtime and compare costs per accepted result in three example workloads.',
         pubDate: new Date('2026-11-27T00:00:00Z'),
         link: '/blog/looped-transformers-part-2/',
         categories: ['Databricks', 'AI Runtime', 'Inkling 2 Mini', 'Serving Economics'],

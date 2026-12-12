@@ -12,11 +12,11 @@
 - The torus knot in `src/components/home/Knot.astro` redraws on interaction. Drag or use the arrow keys to rotate it. Home resets the angle. The two buttons change the knot.
 - Featured covers are static inline SVGs in `Cover.astro`. Keep the writing archive, lab and series anchors stable for links from the essays.
 
-## Looped Transformers Gallery Print System
-- Consistent light gallery palette with zero dark sections inside the light UI: warm cotton gallery paper (`#F5F4EE`), bright print sheet (`#FBFBF7`), complementary mineral sea-mist (`#E9F1F3`) and warm Mashiko linen (`#EDE6DA`) alternating bands, deep Prussian indigo ink (`#162030`), cinnabar vermilion primary accent (`#C44522`), ceramic cobalt (`#184E77`), and mineral viridian (`#1B7A78`).
-- Self-hosted typography in `public/fonts/`: `Cormorant Garamond` (500–700 + italic) for editorial display headlines and `Satoshi` (400/500/700/900 with `tabular-nums`) for body prose, navigation, tables, and controls (`DM Mono` strictly for light-surface code blocks).
-- Custom AI-systems ink-and-watercolor illustrations on matching light cotton stock live in `public/art/` (`home-hero.jpg`, `part1-hero.jpg`, `part1-plate-loop.jpg`, `part1-plate-signal.jpg`, `part2-hero.jpg`, `part2-plate-balance.jpg`).
-- Interactive React components: `HomeSeriesTransect`, `WritingIndex` (`@ui-sdk/react` Segmented Control filter + ceramic cobalt depth blocks), `InteractiveLoopPlate` (bottom-to-top dot-grid Loop Transformer with tap-to-inspect details), `Part1EvolutionStepper`, `Part2ArchitectureStepper`, and `DatabricksCostExplorer`.
+## Looped transformers
+
+- Both articles use the shared layout in `src/components/looped/Series.astro` and the homepage palette. Spectral sets long passages, Satoshi sets controls and DM Mono marks quantities.
+- Keep chapter IDs in sync with the page index. The mobile index collapses into a sticky menu. The SVG illustrations are in `Cover.astro` and the layer explorers use `Playback.tsx`.
+- The calculator presets are illustrative. Part 2 displays cells directly from `public/inkling-2-mini.py`, the downloadable Databricks notebook. Registration and endpoint creation default to off.
 
 ## Visual story surface (`blog/how-llms-are-built`)
 - Karrik and Inclusive Sans, with KevinSans lettering inside the existing drawings. Paper, olive, and green connect the article to the homepage. Red identifies the failure experiments.

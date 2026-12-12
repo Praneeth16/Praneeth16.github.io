@@ -12,9 +12,9 @@ import '../styles/homepage.css';
 const essays = [
   {
     type: 'Visual story',
-    title: 'Looped transformers, part 1, reusing weights without skipping the work',
+    title: 'Looped transformers, Part 1 · How 24 layers do 48 steps',
     summary:
-      'How transformers moved from fixed stacks to looped middle layers, what changes across passes, and why parameter count alone never predicts serving cost.',
+      'What changes when a model visits the same layer three times? Follow a token through the loop and explore the evidence.',
     href: '/blog/looped-transformers-part-1/',
     date: '27 Nov 2026',
     meta: 'Part 1 of 2',
@@ -22,9 +22,9 @@ const essays = [
   },
   {
     type: 'Benchmark',
-    title: 'Looped transformers, part 2, running Inkling 2 Mini on Databricks AI Runtime',
+    title: 'Looped transformers, Part 2 · Inkling 2 Mini on Databricks',
     summary:
-      'Tracing the 48 layer forward pass, deploying on Databricks Custom LLM Serving with one H100 GPU, and testing serving costs across four workloads.',
+      'Try the AI Runtime notebook and compare the cost of 1,000 correct results across three example workloads.',
     href: '/blog/looped-transformers-part-2/',
     date: '27 Nov 2026',
     meta: 'Part 2 of 2',

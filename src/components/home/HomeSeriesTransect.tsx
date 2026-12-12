@@ -16,15 +16,15 @@ const SERIES_DATA: Record<
   }
 > = {
   part1: {
-    heading: 'How looped transformers reuse weights without skipping work',
+    heading: 'How 24 layers do 48 steps',
     summary:
-      'This first article walks through how a standard transformer runs, why researchers started reusing middle layers across passes, and what changes inside the model on each pass. It ends with the memory and bandwidth math that decides whether looping saves money.',
+      'How can the same layer do something different on its second pass? Follow one invoice through Inkling 2 Mini and see how information travels between passes.',
     href: '/blog/looped-transformers-part-1/',
     cta: 'Read Part 1, architecture breakdown',
     specs: [
       ['Core structure', '6 prelude layers, 12 looped layers run 3 times, 6 coda layers'],
-      ['Interactive diagrams', 'Clickable loop diagram and four architecture steppers'],
-      ['Main trade off', 'Smaller weight memory with the same number of layer runs'],
+      ['Interactive diagrams', 'Inspect the loop and compare four architectures'],
+      ['Key question', 'Which tasks benefit from extra passes?'],
     ],
     plate: '/art/part1-plate-loop.jpg',
     plateAlt:
@@ -33,13 +33,13 @@ const SERIES_DATA: Record<
   part2: {
     heading: 'Running Inkling 2 Mini on Databricks AI Runtime',
     summary:
-      'The second article takes Thinking Machines Lab Inkling 2 Mini from a single forward pass to a running Databricks endpoint. It covers the AI Runtime notebook setup, Custom LLM Serving on one H100 GPU, and a calculator for comparing cost per thousand requests.',
+      'Try the invoice check in a Databricks notebook. Then compare the cost of 1,000 correct results at the same utilization and at the same request volume.',
     href: '/blog/looped-transformers-part-2/',
     cta: 'Read Part 2, Databricks field guide',
     specs: [
-      ['Databricks hardware', 'AI Runtime Standard v6 on one H100 GPU ($7.00 per hour)'],
-      ['Interactive tools', '48 layer sweep visualizer and live H100 cost calculator'],
-      ['Best first pilot', 'Complex PDF and invoice extraction (50% to 63% lower cost)'],
+      ['Databricks hardware', 'Example setup with one H100 on AI Runtime'],
+      ['Interactive tools', 'Layer explorer and serving cost calculator'],
+      ['Cost scenarios', 'Invoice extraction, document Q&A and ticket routing'],
     ],
     plate: '/art/part2-plate-balance.jpg',
     plateAlt:

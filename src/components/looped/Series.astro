@@ -1,0 +1,154 @@
+---
+import { ArrowLeft, ArrowRight, ArrowUp, ChevronDown, List, Clock3 } from 'lucide-react';
+import '../../styles/looped-series.css';
+import Cover from './Cover.astro';
+
+interface Props {
+  part: 1 | 2;
+  title: string;
+  description: string;
+  chapters: string[][];
+  sources: string[][];
+}
+const {part, title, description, chapters, sources} = Astro.props;
+const page = (n:number) => '/blog/looped-transformers-part-' + n + '/';
+const url = new URL(page(part), Astro.site).href;
+const one = part === 1;
+const items = [...chapters, ['sources','Sources']];
+const num = (i:number) => String(i+1).padStart(2,'0');
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title} | Praneeth Paikray</title>
+  <meta name="description" content={description}/>
+  <link rel="canonical" href={url}/>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+  <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="Praneeth Paikray"/>
+  <meta name="theme-color" content="#faf9f5"/>
+  <meta property="og:type" content="article"/>
+  <meta property="og:title" content={title}/>
+  <meta property="og:description" content={description}/>
+  <meta property="og:url" content={url}/>
+  <meta property="og:image" content={new URL('/art/part'+part+'-hero.jpg',Astro.site).href}/>
+  <meta property="article:published_time" content="2026-11-27"/>
+  <meta property="article:modified_time" content="2026-12-13"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <link rel="preload" href="/fonts/cormorant-600-italic.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="preload" href="/fonts/satoshi-500.woff2" as="font" type="font/woff2" crossorigin/>
+</head>
+<body id="top">
+  <a class="skip" href="#story">Skip to article</a>
+  <header class="mast" id="ls-nav">
+    <div class="shell">
+      <a class="brand" href="/"><img src="/favicon.svg" width="37" height="37" alt=""/>Praneeth Paikray</a>
+      <nav aria-label="Series">
+        <a href={page(1)} aria-current={one?'page':undefined}>Part 1<span> · Architecture</span></a>
+        <a href={page(2)} aria-current={!one?'page':undefined}>Part 2<span> · Serving</span></a>
+        <a href="/#writing-title" class="back"><ArrowLeft size={16}/> Writing</a>
+      </nav>
+    </div>
+    <div id="progress" aria-hidden="true"></div>
+  </header>
+
+  <main>
+    <header class="hero shell">
+      <div>
+        <p class="label kicker">Looped transformers <span>/</span> Part 0{part}</p>
+        <h1 id={'p'+part+'-title'}><span>{one?'24 layers,':'Inkling 2 Mini'}</span><br/>
+          <em>{one?'48 steps':'on Databricks'}<b>.</b></em>
+        </h1>
+        <p class="dek">{description}</p>
+        <p class="meta"><span>Praneeth Paikray</span> <time datetime="2026-11-27">27 Nov 2026</time>
+          <span><Clock3 size={14}/> {one?7:9} min read</span></p>
+      </div>
+      <Cover part={part}/>
+    </header>
+    <div class="layout shell" id="story">
+      <aside>
+        <div class="rail">
+          <p class="label"><List size={16}/> In this article</p>
+          <nav aria-label="In this article">{items.map(([id,label],i)=>
+            <a href={'#'+id}><span>{num(i)}</span>{label}</a>
+          )}</nav>
+          <a class="to-top" href="#top"><ArrowUp size={14}/> Back to top</a>
+        </div>
+        <details class="mobile-index">
+          <summary><List size={17}/> In this article <ChevronDown size={18}/></summary>
+          <nav aria-label="Jump to section">{items.map(([id,label],i)=>
+            <a href={'#'+id}><span>{num(i)}</span>{label}</a>
+          )}</nav>
+        </details>
+      </aside>
+      <article>
+        <slot />
+        <section id="sources">
+          <h2>Sources</h2>
+          <ol class="sources">{sources.map(([label,href,note])=>
+            <li><a href={href}>{label}</a> <span>{note}</span></li>
+          )}</ol>
+          <p class="revised">Updated 13 December 2026 · Personal writing by Praneeth Paikray. Views are my own.</p>
+        </section>
+        <a class="next" href={page(one?2:1)}>
+          <span class="label">{one?'Continue to Part 2':'Revisit Part 1'}</span>
+          <strong>{one?'Inkling 2 Mini on Databricks':'How 24 layers do 48 steps'}</strong>
+          <ArrowRight size={26}/>
+        </a>
+      </article>
+    </div>
+  </main>
+  <footer class="shell"><a href="/">Praneeth Paikray</a><a href="/#writing-title">All writing</a><a href="https://github.com/Praneeth16">GitHub</a><a href="https://www.linkedin.com/in/praneeth-paikray/">LinkedIn</a><a href="#top">Top ↑</a></footer>
+  <script>
+    const meter = document.querySelector<HTMLElement>('#progress')!;
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.rail nav a')];
+    const sections = links.map(link => document.getElementById(link.hash.slice(1))!);
+    let active = -1;
+    let pending = false;
+    function update() {
+      pending = false;
+      const limit = Math.max(document.documentElement.scrollHeight - innerHeight, 1);
+      meter.style.transform = 'scaleX(' + Math.max(0, Math.min(1, scrollY/limit)) + ')';
+      let current = 0;
+      sections.forEach((section,i) => { if (section.getBoundingClientRect().top <= 160) current = i; });
+      if (scrollY >= limit - 2) current = sections.length-1;
+      if (current !== active) {
+        links[active]?.removeAttribute('aria-current');
+        links[current].setAttribute('aria-current','location');
+        active = current;
+      }
+    }
+    const refresh = () => {
+      if (!pending) requestAnimationFrame(update);
+      pending = true;
+    };
+    window.addEventListener('scroll',refresh,{passive:true});
+    new ResizeObserver(refresh).observe(document.body);
+    const menu = document.querySelector<HTMLDetailsElement>('.mobile-index')!;
+    menu.querySelectorAll('a').forEach(a => a.addEventListener('click',()=> { menu.open = false; }));
+    document.addEventListener('keydown',e=>{ if (e.key==='Escape' && menu.open) {
+      menu.open=false;
+      menu.querySelector('summary')?.focus();
+    }});
+    document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const code = button.closest('details')!.querySelector('pre')!;
+        try {
+          await navigator.clipboard.writeText(code.textContent || '');
+          button.textContent='Copied';
+        } catch {
+          const range=document.createRange();
+          range.selectNodeContents(code);
+          const selection=window.getSelection();
+          selection?.removeAllRanges();
+          selection?.addRange(range);
+          button.textContent='Selected · copy manually';
+        }
+        setTimeout(()=> {button.textContent='Copy code'},2500);
+      });
+    });
+    update();
+  </script>
+</body>
+</html>

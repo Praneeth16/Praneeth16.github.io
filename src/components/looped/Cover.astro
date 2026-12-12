@@ -1,0 +1,70 @@
+---
+interface Props { part: number }
+const { part } = Astro.props;
+const seq = (n:number) => Array.from({length:n},(_,i)=>i);
+const loop = part === 1;
+const path = 'M154 332 C-2 324 73 91 301 74 C535 52 635 235 481 352 C383 426 201 377 154 332Z';
+---
+<figure class="engraving">
+  <svg viewBox="0 0 600 438" fill="none" aria-hidden="true">
+    <defs>
+      <pattern id="points" width="14" height="14" patternUnits="userSpaceOnUse">
+        <circle cx="1" cy="1" r=".9" fill="#647197" opacity=".38"/>
+      </pattern>
+      <pattern id="lines" width="8" height="8" patternUnits="userSpaceOnUse">
+        <path d="M8 0H0V8" stroke="currentColor" stroke-width="1.6"/>
+      </pattern>
+      <g id="sheet" stroke="currentColor" stroke-width="1.5">
+        <path d="M104 0V8L300 104L496 8V0" fill="#c7d7ff"/>
+        <path d="M300 104L496 8V0L300 96Z" fill="currentColor"/>
+        <g transform="matrix(1 .49 -1 .49 300 0)">
+          <rect x="-98" y="-98" width="196" height="196" fill="#edf2ff" />
+          <rect x="-98" y="-98" width="196" height="196" fill="url(#lines)"/>
+        </g>
+      </g>
+      <g id="tracks" stroke="currentColor">
+        {seq(26).map(i => <path d={`M${165+i*5.3} ${207-i*2.6}l-53 -26 -${i*2} -49 -98 -48`} stroke-width="1.1"/>)}
+      </g>
+      <g id="pins" stroke="currentColor">
+        {seq(30).map(i => <path d={`M${122+i*5.9} ${247+i*2.9}v15l-10 5v6`} stroke-width="2.7"/>)}
+      </g>
+    </defs>
+    <rect x="6" y="6" width="588" height="426" fill="url(#points)"/>
+    <path d="M11 18h14m-7-7v14M575 18h14m-7-7v14M11 420h14m-7-7v14M575 420h14m-7-7v14" stroke="#808897"/>
+    <path d="M300 5V430M14 217H586" stroke="#818da1" stroke-dasharray="3 6"/>
+    {loop ? <>
+      <path d={path} stroke="#f95424" stroke-width="2.6"/>
+      <path d="M300 16V420 M104 118V330 M496 118V330" stroke="currentColor" stroke-dasharray="4 5" />
+      {[312,216,120].map((y,j)=><g>
+        <use href="#sheet" y={y}/>
+        <g transform={`matrix(1 .49 -1 .49 300 ${y})`}>
+          {seq(8).map(i => <rect x={-80+20*i} y={-80+20*((i*3+j*2)%8)} width="16" height="16" fill="currentColor"/>)}
+          <rect x="-16" y="-16" width="32" height="32" fill="#fb5728"/>
+        </g>
+        {j!==2 && <g>
+          {seq(25).map(i=><path d={`M${251+i*4} ${y-24+2*i} q${(i-12)*-3} -50 0 -90`} stroke="currentColor" stroke-width="1.1"/>)}
+        </g>}
+      </g>)}
+      <path d="M72 219C45 357 369 437 481 352Q502 335 518 317" stroke="#f95424" stroke-width="2.6"/>
+      <path d="M65 219l6 -16 10 15Z" fill="#f95424"/>
+      <circle cx="481" cy="352" r="9" fill="#f95424"/>
+      <circle r="7" fill="#f95424" class="traveller"><animateMotion dur="4.5s" fill="freeze" path={path}/></circle>
+    </> : <>
+      <g opacity=".77">
+        <use href="#tracks"/><use href="#tracks" transform="translate(600 0)scale(-1 1)"/>
+        <use href="#tracks" transform="translate(600 456)scale(-1 -1)"/><use href="#tracks" transform="translate(0 456)scale(1 -1)"/>
+      </g>
+      <use href="#sheet" y="246"/>
+      <use href="#pins"/><use href="#pins" transform="translate(600 0)scale(-1 1)"/>
+      <use href="#sheet" y="221"/>
+      {seq(11).map(i=><path d={`M166 ${212-i*3}l134 66 134 -66 -134 -66Z`} stroke="currentColor" stroke-width="2" fill="#d2e0ff"/>)}
+      <g transform="matrix(1 .49 -1 .49 300 178)">
+        <rect x="-67" y="-67" width="134" height="134" fill="currentColor"/>
+        {seq(8).map(i=>seq(8).map(j=><rect x={-63+i*16} y={-63+j*16} width="13" height="13" fill={i>1&&i<6&&j>1&&j<6?'#fc602c':'#e3ebff'}/>))}
+      </g>
+      <path d="M300 141V34m-26 117V55m52 96V55m-78 110V87m104 78V87" stroke="#fd5827" stroke-width="1.6" stroke-dasharray="4 4"/>
+      {[0,1,2,3,4].map((i)=><circle cx={248+i*26} cy={[87,55,34,55,87][i]} r="6" fill="#fb5728"/>)}
+    </>}
+  </svg>
+  <figcaption>Fig. 0{part} <span/> {loop?'Shared weights, repeated passes':'One GPU, many requests'}</figcaption>
+</figure>
