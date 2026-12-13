@@ -4,6 +4,7 @@ import Cover from '../components/home/Cover.astro';
 import Knot from '../components/home/Knot.astro';
 import WritingIndex from '../components/home/WritingIndex';
 import AgentWorkbench from '../components/home/AgentWorkbench';
+import Chip from '../components/looped/Cover.astro';
 import HomeSeriesTransect from '../components/home/HomeSeriesTransect';
 import '../styles/global.css';
 import '../styles/home-type.css';
@@ -187,7 +188,7 @@ const linkedin = 'https://www.linkedin.com/in/praneeth-paikray/';
           </div>
         </section>
         <section class="section" id="series" aria-labelledby="series-heading">
-          <HomeSeriesTransect client:visible />
+          <HomeSeriesTransect client:idle><Chip/></HomeSeriesTransect>
         </section>
         <section class="section archive" id="writing-title" aria-labelledby="index-heading">
           <h2 id="index-heading">All writing</h2>

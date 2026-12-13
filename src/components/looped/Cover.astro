@@ -1,9 +1,5 @@
 ---
-interface Props { part: number }
-const { part } = Astro.props;
 const seq = (n:number) => Array.from({length:n},(_,i)=>i);
-const loop = part === 1;
-const path = 'M154 332 C-2 324 73 91 301 74 C535 52 635 235 481 352 C383 426 201 377 154 332Z';
 ---
 <figure class="engraving">
   <svg viewBox="0 0 600 438" fill="none" aria-hidden="true">
@@ -32,24 +28,6 @@ const path = 'M154 332 C-2 324 73 91 301 74 C535 52 635 235 481 352 C383 426 201
     <rect x="6" y="6" width="588" height="426" fill="url(#points)"/>
     <path d="M11 18h14m-7-7v14M575 18h14m-7-7v14M11 420h14m-7-7v14M575 420h14m-7-7v14" stroke="#808897"/>
     <path d="M300 5V430M14 217H586" stroke="#818da1" stroke-dasharray="3 6"/>
-    {loop ? <>
-      <path d={path} stroke="#f95424" stroke-width="2.6"/>
-      <path d="M300 16V420 M104 118V330 M496 118V330" stroke="currentColor" stroke-dasharray="4 5" />
-      {[312,216,120].map((y,j)=><g>
-        <use href="#sheet" y={y}/>
-        <g transform={`matrix(1 .49 -1 .49 300 ${y})`}>
-          {seq(8).map(i => <rect x={-80+20*i} y={-80+20*((i*3+j*2)%8)} width="16" height="16" fill="currentColor"/>)}
-          <rect x="-16" y="-16" width="32" height="32" fill="#fb5728"/>
-        </g>
-        {j!==2 && <g>
-          {seq(25).map(i=><path d={`M${251+i*4} ${y-24+2*i} q${(i-12)*-3} -50 0 -90`} stroke="currentColor" stroke-width="1.1"/>)}
-        </g>}
-      </g>)}
-      <path d="M72 219C45 357 369 437 481 352Q502 335 518 317" stroke="#f95424" stroke-width="2.6"/>
-      <path d="M65 219l6 -16 10 15Z" fill="#f95424"/>
-      <circle cx="481" cy="352" r="9" fill="#f95424"/>
-      <circle r="7" fill="#f95424" class="traveller"><animateMotion dur="4.5s" fill="freeze" path={path}/></circle>
-    </> : <>
       <g opacity=".77">
         <use href="#tracks"/><use href="#tracks" transform="translate(600 0)scale(-1 1)"/>
         <use href="#tracks" transform="translate(600 456)scale(-1 -1)"/><use href="#tracks" transform="translate(0 456)scale(1 -1)"/>
@@ -64,7 +42,6 @@ const path = 'M154 332 C-2 324 73 91 301 74 C535 52 635 235 481 352 C383 426 201
       </g>
       <path d="M300 141V34m-26 117V55m52 96V55m-78 110V87m104 78V87" stroke="#fd5827" stroke-width="1.6" stroke-dasharray="4 4"/>
       {[0,1,2,3,4].map((i)=><circle cx={248+i*26} cy={[87,55,34,55,87][i]} r="6" fill="#fb5728"/>)}
-    </>}
   </svg>
-  <figcaption>Fig. 0{part} <span/> {loop?'Shared weights, repeated passes':'One GPU, many requests'}</figcaption>
+  <figcaption>Fig. 02 <span/> One GPU, many requests</figcaption>
 </figure>

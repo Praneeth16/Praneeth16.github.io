@@ -2,6 +2,7 @@
 import { ArrowLeft, ArrowRight, ArrowUp, ChevronDown, List, Clock3 } from 'lucide-react';
 import '../../styles/looped-series.css';
 import Cover from './Cover.astro';
+import LoopFigure from './LoopFigure';
 
 interface Props {
   part: 1 | 2;
@@ -64,7 +65,7 @@ const num = (i:number) => String(i+1).padStart(2,'0');
         <p class="meta"><span>Praneeth Paikray</span> <time datetime="2026-11-27">27 Nov 2026</time>
           <span><Clock3 size={14}/> {one?7:9} min read</span></p>
       </div>
-      <Cover part={part}/>
+      {one ? <LoopFigure client:load/> : <Cover/>}
     </header>
     <div class="layout shell" id="story">
       <aside>

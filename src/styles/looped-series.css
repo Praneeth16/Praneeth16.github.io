@@ -319,7 +319,6 @@ footer a:first-child { margin-right:auto }
 }
 @media(prefers-reduced-motion:reduce) {
   :root { scroll-behavior:auto }
-  .traveller { display:none }
 }
 @media print {
   :root { background:white }

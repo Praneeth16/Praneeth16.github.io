@@ -15,7 +15,7 @@
 ## Looped transformers
 
 - Both articles use the shared layout in `src/components/looped/Series.astro` and the homepage palette. Spectral sets long passages, Satoshi sets controls and DM Mono marks quantities.
-- Keep chapter IDs in sync with the page index. The mobile index collapses into a sticky menu. The SVG illustrations are in `Cover.astro` and the layer explorers use `Playback.tsx`.
+- Keep chapter IDs in sync with the page index. The mobile index collapses into a sticky menu. The homepage and Part 1 share `LoopFigure.tsx`. Its signal follows the same layer order as the Part 2 explorer, pauses outside the viewport and starts paused for reduced motion. Part 2 and its homepage tab share the processor illustration in `Cover.astro`. The in-article layer explorers use `Playback.tsx`.
 - The calculator presets are illustrative. Part 2 displays cells directly from `public/inkling-2-mini.py`, the downloadable Databricks notebook. Registration and endpoint creation default to off.
 
 ## Visual story surface (`blog/how-llms-are-built`)

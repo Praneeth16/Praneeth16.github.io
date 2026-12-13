@@ -83,7 +83,11 @@ body:has(.home-monograph) {
 :is(.hm-seg,.hs-filters) button:hover { color:var(--accent) }
 :is(.hm-seg,.hs-filters) button[aria-checked=true] { background:white; color:var(--accent); box-shadow:0 1px 4px #10193418 }
 .hm-transect-grid, .lab-grid, .about-grid { display:grid; grid-template-columns: 1.1fr 1fr; gap:clamp(32px,5vw,86px); align-items:center }
-.hm-transect-plate img { display:block; width:100%; aspect-ratio:1.5; object-fit:cover; mix-blend-mode:multiply }
+.hm-transect-plate { min-width:0 }
+.hm-transect-plate .engraving { color:var(--accent); width:94%; margin:auto }
+.hm-transect-plate .engraving svg { width:100%; display:block }
+.hm-transect-plate .engraving figcaption { display:flex; align-items:center; justify-content:center; gap:9px; color:var(--muted); font:400 clamp(9px,1vw,11px)/1.4 var(--mono); letter-spacing:.05em; text-transform:uppercase; margin-top:12px }
+.hm-transect-plate .engraving figcaption span { height:1px; width:24px; background:var(--orange) }
 .hm-transect-copy h3 { font:700 clamp(25px,2.2vw,34px)/1.14 var(--sans); letter-spacing:-.04em }
 .hm-kv-list { margin-block:21px }
 .hm-kv-list div { display:grid; grid-template-columns:32% 1fr; font-size:15px; gap:16px; border-top:1px solid var(--rule); padding:11px 0 }
@@ -135,7 +139,6 @@ body:has(.home-monograph) {
   .intro-copy { margin-block:20px 24px }
   .hm-transect-grid, .lab-grid { grid-template-columns:1fr }
   .hm-transect-plate, .workbench-wrap { width:100%; max-width:640px; margin:auto }
-  .hm-transect-plate img { max-height:320px; object-fit:contain }
   .hs-table-head, .hs-depth-cells { display:none }
   .hs-essay { grid-template-columns:auto 1fr; gap:10px 20px }
   .hs-essay-main { grid-column:1/-1 }

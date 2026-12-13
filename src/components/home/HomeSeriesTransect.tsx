@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import LoopFigure from '../looped/LoopFigure';
+import { useState, type ReactNode } from 'react';
 import { SegmentedControl, SegmentedControlItem } from '@ui-sdk/react/segmented-control';
 
 type SeriesTab = 'part1' | 'part2';
@@ -11,8 +12,6 @@ const SERIES_DATA: Record<
     href: string;
     cta: string;
     specs: [string, string][];
-    plate: string;
-    plateAlt: string;
   }
 > = {
   part1: {
@@ -26,9 +25,6 @@ const SERIES_DATA: Record<
       ['Interactive diagrams', 'Inspect the loop and compare four architectures'],
       ['Key question', 'Which tasks benefit from extra passes?'],
     ],
-    plate: '/art/part1-plate-loop.jpg',
-    plateAlt:
-      'Ink and watercolor diagram comparing dense stacked blocks, sparse mixture of experts routing, and a compact looped core',
   },
   part2: {
     heading: 'Running Inkling 2 Mini on Databricks AI Runtime',
@@ -41,13 +37,10 @@ const SERIES_DATA: Record<
       ['Interactive tools', 'Layer explorer and serving cost calculator'],
       ['Cost scenarios', 'Invoice extraction, document Q&A and ticket routing'],
     ],
-    plate: '/art/part2-plate-balance.jpg',
-    plateAlt:
-      'Watercolor brass and ceramic cobalt balance scale weighing a tall stack of dense layers against a compact looped crystal core',
   },
 };
 
-export default function HomeSeriesTransect() {
+export default function HomeSeriesTransect({children}: {children?:ReactNode}) {
   const [tab, setTab] = useState<SeriesTab>('part1');
   const active = SERIES_DATA[tab];
 
@@ -70,7 +63,8 @@ export default function HomeSeriesTransect() {
 
       <div className="hm-transect-grid">
         <div className="hm-transect-plate">
-          <img src={active.plate} alt={active.plateAlt} loading="eager" />
+          <div hidden={tab!=='part1'}><LoopFigure/></div>
+          <div hidden={tab!=='part2'}>{children}</div>
         </div>
 
         <div className="hm-transect-copy">
