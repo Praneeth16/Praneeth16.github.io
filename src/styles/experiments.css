@@ -1,0 +1,114 @@
+.notebook {
+  --meta: 400 12px/1.45 var(--mono);
+  --info: 15%;
+  --spacing: clamp(16px, 2vw, 30px);
+  --quiet: #505866;
+}
+.notebook [hidden] { display:none }
+.notebook .bar [aria-current], .notebook .jump a { color:var(--accent) }
+.notebook-intro { display:grid; grid-template-columns:1.04fr 1fr; align-items:center; gap:7%; padding:clamp(42px,5vw,74px) 0 }
+.notebook-intro h1 { margin:0 0 0 -.035em; font:italic 600 clamp(54px,8.4vw,122px)/.9 'Cormorant Garamond',Georgia,serif; color:var(--accent); letter-spacing:-.045em }
+.notebook-intro h1 span { color:var(--orange) }
+.notebook .intro-copy { max-width:46ch; margin:24px 0 }
+.jump, .jump a, .specimen figcaption, .specimen figcaption a, .dot-key button, .notebook-foot, .notebook-foot a, .log-heading, .topics, .state { display:flex; align-items:center }
+.jump { gap:12px 28px; flex-wrap:wrap }
+.jump a, .notebook-foot a, .specimen figcaption a { gap:6px; font-weight:700 }
+.jump a { font-size:15px }
+.notebook .jump a:hover, .notebook-foot a:hover { text-decoration:underline }
+.specimen { min-width:0; width:100%; max-width:540px; justify-self:end }
+.specimen figcaption, .log-heading, .notebook-foot { justify-content:space-between }
+.specimen figcaption { font-size:18px; letter-spacing:-.025em }
+.specimen figcaption span, .stamp, .log-heading>span, .measure-row b { font:var(--meta); color:var(--quiet); letter-spacing:.025em }
+.specimen>svg { display:block; width:100%; height:auto; margin:14px 0 8px }
+.dot-key { display:grid; grid-template-columns:1fr 1fr; column-gap:7% }
+.dot-key button { border:0; gap:9px; padding:6px 4px; font-size:15px; background:transparent; line-height:1.35; text-align:left }
+.dot-key button:hover, .dot-key [aria-pressed="true"] { background:var(--wash) }
+.dot-key i { width:11px; height:11px; border-radius:50% }
+.dot-key b { margin-left:auto }
+.log-heading { padding:30px 0 24px; border-top:1px solid var(--ink); gap:14px }
+.topics { gap:4px; flex-wrap:wrap }
+.topics button { font-size:15px; padding:9px 16px; font-weight:700; border-radius:30px; background:transparent; border:none; color:var(--quiet) }
+.topics button:hover { background:var(--wash) }
+.topics button[aria-pressed="true"] { color:white; background:var(--accent) }
+.accessible { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+.entry { border-top:1px solid var(--rule); scroll-margin-top:12px }
+.entry summary { display:grid; grid-template-columns:var(--info) 1fr 22% 36px; gap:var(--spacing); list-style:none; align-items:start; padding:29px 0 }
+.entry summary::-webkit-details-marker { display:none }
+.stamp { padding-top:5px; text-transform:uppercase; letter-spacing:.045em }
+.stamp span { display:block; color:var(--accent); margin-top:8px }
+.question strong { display:block; max-width:40ch; font-size:clamp(21px,1.8vw,26px); line-height:1.2; letter-spacing:-.026em; text-wrap:pretty }
+.question>span { display:block; color:var(--quiet); font-size:16px; line-height:1.5; margin-top:9px; max-width:61ch }
+.measure { padding-top:3px; font-size:clamp(16px,1.4vw,20px); line-height:1.32; letter-spacing:-.02em; font-weight:700 }
+.state { margin-top:10px; font-size:14px; letter-spacing:0; gap:7px; color:var(--quiet); font-weight:500 }
+.state:before { content:""; width:7px; height:7px; background:#c25a28; border-radius:50% }
+.state.published:before { background:#277653 }
+.expand { width:36px; height:36px; border:1px solid #bdc2cb; display:grid; place-items:center; border-radius:50%; color:var(--accent) }
+.expand:before, .expand:after { content:""; width:14px; height:2px; grid-area:1/1; background:currentColor }
+.expand:after { transform:rotate(90deg) }
+.entry[open] .expand:after { display:none }
+.entry[open] .expand, summary:hover .expand { background:var(--accent); color:white; border-color:var(--accent) }
+.entry[open] .question strong, .entry summary:hover strong { color:var(--accent) }
+.note { display:grid; grid-template-columns:1.55fr 1fr; gap:6%; padding:0 0 38px; margin-left:calc(var(--info) + var(--spacing)); align-items:start }
+.notebook .text h3 { font:700 16px/1.5 var(--sans); letter-spacing:-.01em; margin-bottom:4px }
+.notebook .text p { font-size:16px; line-height:1.6; color:var(--ink-soft); margin-bottom:18px; max-width:68ch }
+.notebook .text .jump { margin-top:24px }
+.comparison { padding:20px 22px 24px; background:#eef1f9; border-radius:6px }
+.comparison figcaption { font-weight:700; line-height:1.35; font-size:16px; letter-spacing:-.015em }
+.measure-row { display:grid; grid-template-columns:1fr auto; gap:6px 8px; font-size:14px; align-items:center; margin-top:16px }
+.measure-row b { color:var(--ink) }
+.measure-row div { grid-column:1/-1; background:#d7ddea; height:7px }
+.measure-row i { display:block; height:100%; background:var(--accent) }
+#next { padding:44px 0 70px }
+.plan summary { grid-template-columns:var(--info) 1fr 36px; align-items:center; padding:22px 0 }
+.plan .question strong { font-size:clamp(19px,1.6vw,23px); max-width:none }
+.plan .stamp { padding:0 }
+.stamp[data-state="Proposed"] { color:var(--accent) }
+.stamp[data-state="Blocked"] { color:#a04021 }
+.plan .note { display:block }
+.notebook .notebook-foot { padding:25px 0 38px; border-top:1px solid var(--rule); color:var(--quiet); font-size:15px; background:none }
+@media(max-width:1000px) {
+  .notebook { --info:14% }
+  .log-heading { flex-wrap:wrap }
+  .topics button { padding:8px 11px; font-size:14px }
+  .note { grid-template-columns:1.3fr 1fr; gap:4% }
+  .jump { gap:12px 18px }
+  .dot-key button { font-size:14px }
+  .stamp { font-size:11px }
+}
+@media(max-width:800px) {
+  .notebook-intro { grid-template-columns:minmax(0,1fr); gap:34px; padding:40px 0 }
+  .notebook-intro h1 { font-size:clamp(54px,15.8vw,92px) }
+  .notebook-intro .eyebrow { margin-bottom:18px }
+  .notebook .intro-copy { margin:18px 0 }
+  .specimen { justify-self:start }
+  .log-heading { align-items:start; flex-direction:column; padding:24px 0 18px }
+  .topics { justify-content:space-between; width:100%; gap:2px }
+  .entry summary { grid-template-columns:minmax(0,1fr) 32px; gap:12px; padding:22px 0 }
+  .stamp { display:flex; gap:14px; padding:0; align-self:center }
+  .stamp span { margin-top:0 }
+  .expand { width:32px; height:32px; grid-area:1/2; justify-self:end }
+  .question, .measure { grid-column:1/-1 }
+  .measure { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center }
+  .state { margin:0; font-size:13px }
+  .note { margin-left:0; grid-template-columns:minmax(0,1fr); gap:22px; padding-bottom:28px }
+  .comparison { grid-row:1 }
+  .plan summary { gap:4px }
+  #next { padding:28px 0 46px }
+  .notebook .notebook-foot { font-size:13px; gap:14px; flex-wrap:wrap }
+}
+@media(max-width:460px) {
+  .topics { gap:0 }
+  .topics button { font-size:clamp(12px,3.3vw,14px); padding:10px clamp(5px,1.7vw,10px) }
+  .dot-key { column-gap:4% }
+  .dot-key button { font-size:13px; gap:5px }
+  .specimen figcaption { font-size:16px }
+  .specimen figcaption span { font-size:11px }
+  .jump a { font-size:14px }
+  .jump { gap:12px }
+}
+@media(max-width:355px) {
+  .topics button { padding-inline:4px }
+  .specimen figcaption { font-size:14px }
+  .specimen figcaption span { font-size:10px }
+  .jump a { font-size:13px }
+}

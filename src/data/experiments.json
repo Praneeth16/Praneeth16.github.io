@@ -1,0 +1,270 @@
+{
+  "studies": [
+    {
+      "id": "adapters",
+      "date": "13 Dec 2026",
+      "area": "Agents",
+      "status": "Research draft",
+      "title": "What if both adapters pass but the API fails?",
+      "summary": "Two adapters passed their own tests. Together, they turned seven seconds into nearly two hours and returned HTTP 200.",
+      "metric": "181 of 701 pairs failed",
+      "method": "Four models independently wrote clients and servers for 16 synthetic contracts. With the examples shuffled separately, 701 pairs passed both individual checks. Of those, 181 failed to recover all eight records together.",
+      "finding": "The first recommendation test was exploratory. I then repeated it on eight new contracts. Naming a shared format beat repeating the same example by 24.2 percentage points (paired 95% interval +10.2 to +36.7). The same four models appeared in both studies.",
+      "decision": "I’d test the round trip even when both adapters pass their own suites. The next step is to try this on independently selected repository interfaces.",
+      "chart": "Successful pairings on eight fresh contracts",
+      "bars": [
+        [
+          "List only",
+          123,
+          256
+        ],
+        [
+          "Repeat example",
+          174,
+          256
+        ],
+        [
+          "Recommend format",
+          236,
+          256
+        ]
+      ]
+    },
+    {
+      "id": "context",
+      "date": "13 Dec 2026",
+      "area": "Agents",
+      "status": "Inconclusive",
+      "title": "How much context can I take away from an agent?",
+      "summary": "Reported spend fell 27.2%. The agent passed two fewer trials, and the uncertainty was too large to call it equally reliable.",
+      "metric": "56.7% fewer tokens",
+      "method": "I tested GPT-6 Luna and Qwen4 35B-A3B on 36 tasks at three requested seeds. Each policy ran 216 times with the same tools. The agent could expand a filtered result when needed.",
+      "finding": "Conditional previews changed success by −0.93 percentage points against full context. The paired 95% interval ran from −4.63 to +2.32, below my required lower bound of −3. Token savings were larger than the dollar savings because caching and output costs differed.",
+      "decision": "I’d keep full source context for code until a fresh test shows otherwise. Workflow gains hid a drop from 67 to 61 successful repairs out of 72.",
+      "chart": "Completed tasks across models and seeds",
+      "bars": [
+        [
+          "Full context",
+          206,
+          216
+        ],
+        [
+          "Fixed filter",
+          146,
+          216
+        ],
+        [
+          "Conditional",
+          204,
+          216
+        ]
+      ]
+    },
+    {
+      "id": "grouped-reads",
+      "date": "13 Dec 2026",
+      "area": "Agents",
+      "status": "Controlled test",
+      "title": "What happens when an agent can read four files at once?",
+      "metric": "29.4% fewer turns",
+      "summary": "Both versions finished 71 of 72 workflows. Grouping reads saved model calls while doing slightly more work in the tools.",
+      "method": "I held the initial request, tool definitions and model settings fixed. One host rejected batches. The other accepted up to four independent reads together, provided every read was valid.",
+      "finding": "Model turns fell from 959 to 677 and token use fell 24.0%. Tool operations rose from 878 to 884. The success difference had a 95% interval of −4.17 to +4.17 points.",
+      "decision": "I’d keep grouped reads for this host. They reduce round trips. These runs tell me little about parallel file access because the host still performed each read in sequence.",
+      "chart": "Model turns across 72 workflows · fewer is better",
+      "bars": [
+        [
+          "One read at a time",
+          959,
+          0
+        ],
+        [
+          "Grouped reads",
+          677,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "financebench",
+      "date": "12 Dec 2026",
+      "area": "Evaluation",
+      "status": "Grader audit",
+      "title": "Can a billion dollars pass for a million?",
+      "summary": "A FinanceBench scorer gave full credit for $1,577 billion when the filing reported $1,577 million.",
+      "metric": "6 of 7 errors accepted",
+      "method": "I tested seven deliberately flawed variants of one 3M answer. I also checked whether the same companies or filings appeared in both the development and test sets.",
+      "finding": "The grader checked that a unit was present, but ignored its scale. The original split also had 23 companies in common. Grouping by company removed this overlap and changed which questions were held out.",
+      "decision": "The audit exposes defects in this scorer. It can’t estimate model accuracy. I’m holding the model comparison until the scorer checks supporting evidence, periods and units.",
+      "chart": "Test questions sharing a filing with development",
+      "bars": [
+        [
+          "Original split",
+          42,
+          120
+        ],
+        [
+          "Grouped by company",
+          0,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "weight-edits",
+      "date": "14 Nov 2026",
+      "area": "Models",
+      "status": "Published study",
+      "title": "How often does a seven-line weight edit work?",
+      "metric": "6 of 12 fell short",
+      "summary": "My best edit scored 60.6% on MATH-500. Half the searches did worse than simply switching off the model’s thinking mode.",
+      "method": "I ran twelve searches and compared the edited model with the unedited model with thinking disabled. I also changed the seed while keeping the search setup fixed.",
+      "finding": "Three seeds in one setup produced 60.6%, 40.6% and 32.0%. The search’s own practice score barely tracked the final ranking. A separate set of 48 unseen problems gave a stronger signal.",
+      "decision": "I’d keep the simple baseline, choose a candidate on unseen validation problems and show the spread across seeds alongside the best score.",
+      "article": "/blog/gepa-edits-weights/",
+      "chart": "MATH-500 accuracy for one search setup",
+      "bars": [
+        [
+          "Thinking off",
+          45.6,
+          100
+        ],
+        [
+          "Seed run 1",
+          60.6,
+          100
+        ],
+        [
+          "Seed run 2",
+          40.6,
+          100
+        ],
+        [
+          "Seed run 3",
+          32,
+          100
+        ]
+      ]
+    },
+    {
+      "id": "routing",
+      "date": "26 Sep 2026",
+      "area": "Routing",
+      "status": "Published study",
+      "title": "Which model should route a support request?",
+      "summary": "Jev got 302 of 330 requests right. GPT-6 Luna got 283. Looking at where they disagreed made the difference easier to explain.",
+      "metric": "19 more correct routes",
+      "method": "I sampled 30 CLINC150 requests for each of 11 destinations, including an out-of-scope route. Both models saw the same 330 requests.",
+      "finding": "Jev alone was right 25 times. Luna alone was right six times. The paired 95% interval for Jev’s accuracy advantage was +2.7 to +9.1 percentage points.",
+      "decision": "I’d review disagreements before rewriting a router. Some requests fit two plausible destinations, so the routing policy itself needs a decision.",
+      "article": "/blog/wtf-is-a-system-one-model/",
+      "chart": "Correct routes on the same requests",
+      "bars": [
+        [
+          "GPT-6 Luna",
+          283,
+          330
+        ],
+        [
+          "Jev",
+          302,
+          330
+        ]
+      ]
+    },
+    {
+      "id": "escalation",
+      "date": "26 Sep 2026",
+      "area": "Routing",
+      "status": "Published study",
+      "title": "When is a second model worth asking?",
+      "summary": "Jev ranked the questions Luna was likely to miss more accurately than Luna did itself.",
+      "metric": "0.770 vs 0.599 AUROC",
+      "method": "I used saved answers on 308 MMLU-Pro questions to check how well each router predicted whether GPT-6 Luna would answer correctly.",
+      "finding": "Jev scored 0.770 AUROC and Luna scored 0.599. The paired 95% interval for the difference was +0.10 to +0.24. Luna gave at least 98% confidence to 100 questions and got 65 right.",
+      "decision": "I’d choose the escalation threshold against the cost of a miss and the price of a second call. Ranking performance alone can’t set that threshold.",
+      "article": "/blog/wtf-is-a-system-one-model/",
+      "chart": "Ability to rank likely mistakes · AUROC",
+      "bars": [
+        [
+          "GPT-6 Luna",
+          0.599,
+          1
+        ],
+        [
+          "Jev",
+          0.77,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "gepa",
+      "date": "20 Sep 2026",
+      "area": "Evaluation",
+      "status": "Published study",
+      "title": "Can a better prompt make reviewers miss more?",
+      "summary": "GEPA improved precision, but the revised prompt missed two additional positive cases.",
+      "metric": "F1 rose from 69.1% to 79.7%",
+      "method": "I compared the original and GEPA-selected prompts on 300 fresh medical literature sentences, with the same classification threshold of 0.5.",
+      "finding": "Precision rose from 54.8% to 71.4%. Recall fell from 93.4% to 90.2%. The paired 95% interval for the F1 gain was +5.06 to +16.49 percentage points.",
+      "decision": "I’d set a recall floor before optimizing review workload. The better F1 score hides a trade-off the reviewer needs to see.",
+      "article": "/blog/adapting-jev-with-gepa/",
+      "chart": "F1 on the same 300 fresh sentences",
+      "bars": [
+        [
+          "Original prompt",
+          69.1,
+          100
+        ],
+        [
+          "Revised prompt",
+          79.7,
+          100
+        ]
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "status": "Proposed",
+      "title": "Do shared conventions help on real APIs?",
+      "id": "real-apis",
+      "parent": "adapters",
+      "detail": "Select versioned interfaces independently. Include contracts that allow several formats and controls that require one. Compare a shared recommendation with neutral repetition, one-sided guidance and conflicting instructions.",
+      "test": "Freeze the primary comparison and sample size first. Measure exact round trips, standalone validity and silent errors. Keep each repository together when estimating uncertainty."
+    },
+    {
+      "status": "Proposed",
+      "title": "Does the result survive a model change?",
+      "id": "model-transfer",
+      "parent": "adapters",
+      "detail": "Test new models with independent seeds and example orders. Add a generated client as a baseline. Check alternate decoders and hidden boundary values with a separate reference implementation.",
+      "test": "Compare each client and server role separately. Recalculate the effect after removing one model or contract family at a time."
+    },
+    {
+      "status": "Paused",
+      "title": "Should code and data get different context?",
+      "id": "context-router",
+      "parent": "context",
+      "detail": "Keep the full source for repairs and preview large tables and logs. Choosing these runs after seeing the results gave 210 of 216 passes. That is an exploratory estimate from existing runs.",
+      "test": "Freeze the rule before testing it on new repositories and longer workflows. Fix source line lookups for every policy and measure reliability by task type, with cold and warm caches."
+    },
+    {
+      "status": "Blocked",
+      "title": "Can code changes beat a single prompt edit?",
+      "id": "finance-search",
+      "parent": "financebench",
+      "detail": "First validate a new grader and isolate reference answers. The planned FinanceBench study compares a fixed retrieval baseline with one prompt edit and up to ten code changes on 30 development questions.",
+      "test": "Evaluate the frozen approaches on 120 questions from 24 held-out companies. Score complete, supported answers, cost per success and timeouts. No model scores are available yet."
+    },
+    {
+      "status": "Deferred",
+      "title": "Is negotiation worth the extra calls?",
+      "id": "negotiation",
+      "parent": "adapters",
+      "detail": "A 16-team pilot was too small to rank approaches. Compare a written convention with a planner, negotiation, debate and retries on new teams.",
+      "test": "Give each method the same spending limit. Track integration success, cost per success and tail latency."
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+---
+import { Rss, ArrowUpRight, ArrowUp, ArrowDown } from 'lucide-react';
+import { studies, plans } from '../data/experiments.json';
+import '../styles/global.css';
+import '../styles/home-type.css';
+import '../styles/homepage.css';
+import '../styles/experiments.css';
+
+const github = 'https://github.com/Praneeth16';
+const linkedin = 'https://www.linkedin.com/in/praneeth-paikray/';
+const description = 'Experiments by Praneeth Paikray on AI agents, evaluation, model behavior and routing. Results, limitations and open questions.';
+const groups = [
+  ['Both correct',277,'#96b3ef'], ['Only Jev',25,'#1b40d9'],
+  ['Only Luna',6,'#ef5726'], ['Both wrong',22,'#484e5b']
+] as const;
+const dots = groups.flatMap(([label,count,color],g) => Array.from({length:count},()=>({label,color,g})));
+const topics = ['All', ...new Set(studies.map(s=>s.area))];
+const format = (value:number, total:number) => total === 1 ? value.toFixed(3) :
+  total === 100 ? value + '%' : total ? value + ' / ' + total : String(value);
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#faf9f5" />
+  <title>Experiments · Praneeth Paikray</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href="https://praneeth16.github.io/experiments/" />
+  <link rel="icon" href="/favicon.svg" />
+  <meta property="og:title" content="Experiments · Praneeth Paikray" />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content="https://praneeth16.github.io/experiments/" />
+  <meta property="og:image" content="https://praneeth16.github.io/art/home-hero.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="preload" href="/fonts/cormorant-600-italic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/satoshi-500.woff2" as="font" type="font/woff2" crossorigin />
+</head>
+<body id="top">
+  <div class="home-monograph notebook">
+    <a class="skip-link" href="#content">Skip to content</a>
+    <header class="masthead">
+        <div class="wrap bar">
+          <a href="/" class="wordmark"><img src="/favicon.svg" width="39" height="39" alt=""/>Praneeth Paikray</a>
+          <nav aria-label="Main">
+            <a href="/#writing-title">Writing</a>
+            <a href="/experiments/" aria-current="page">Experiments</a>
+            <a href="/#lab">Interactive lab</a>
+            <a href="/#colophon">About</a>
+          </nav>
+          <nav class="socials" aria-label="Elsewhere">
+            <a href={github} aria-label="GitHub" title="GitHub">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.57.11.78-.24.78-.55v-2.14c-3.2.7-3.87-1.35-3.87-1.35-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.11-.74.4-1.25.73-1.53-2.56-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.43-2.69 5.4-5.26 5.69.42.36.79 1.06.79 2.14v3.13c0 .31.2.67.79.55A11.5 11.5 0 0 0 12 .7Z"/>
+              </svg>
+            </a>
+            <a href={linkedin} aria-label="LinkedIn" title="LinkedIn">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M3 1h18a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2ZM6.3 4.1a1.85 1.85 0 1 0 0 3.7 1.85 1.85 0 0 0 0-3.7ZM4.7 9.4v10.3h3.2V9.4Zm5.2 0v10.3h3.2v-5.1c0-1.3.24-2.6 1.91-2.6s1.66 1.5 1.66 2.69v5.01h3.2v-5.65c0-2.77-.59-4.9-3.83-4.9-1.54 0-2.59.85-3.02 1.65V9.4Z"/>
+              </svg>
+            </a>
+            <a href="/rss.xml" aria-label="RSS feed" title="RSS feed"><Rss size={21} strokeWidth={2.4}/></a>
+          </nav>
+        </div>
+      </header>
+    <main class="wrap" id="content">
+      <section class="notebook-intro" aria-labelledby="title">
+        <div>
+          <p class="eyebrow">Field notes on AI engineering</p>
+          <h1 id="title">Experiments<span>.</span></h1>
+          <p class="intro-copy">How much context can I take away from an agent? When is a second model worth asking? These are the tests I ran, what surprised me and what I’d try next.</p>
+          <div class="jump"><a href="#results">{studies.length} experiments <ArrowDown size={16}/></a>
+          <a href="#next">{plans.length} open questions <ArrowDown size={16}/></a></div>
+        </div>
+        <figure class="specimen">
+          <figcaption><a href="#routing">Who got the route right? <ArrowUpRight size={18}/></a><span>330 requests</span></figcaption>
+          <svg viewBox="0 0 390 143" role="img" aria-label="One dot per routing request, grouped by outcome. Both routers were right 277 times, Jev alone 25, Luna alone six and neither 22.">
+            {dots.map(({color,g},i)=><circle data-group={g} cx={6.5+(i%30)*13} cy={6.5+Math.floor(i/30)*13} r="4.7" fill={color}/>)}
+          </svg>
+          <div class="dot-key">{groups.map(([label,count,color],i)=><button type="button" data-series={i} aria-pressed="false" disabled><i style={{backgroundColor:color}}></i>{label}<b>{count}</b></button>)}</div>
+        </figure>
+      </section>
+      <section id="results" aria-labelledby="results-label">
+        <div class="log-heading"><h2 id="results-label">Research log</h2>
+          <div class="topics" role="group" aria-label="Filter experiments by topic" hidden>
+            {topics.map(t=><button type="button" data-topic={t} aria-pressed={t==='All'}>{t}</button>)}
+          </div>
+        </div>
+        <p role="status" class="accessible" id="matches"></p>
+        {studies.map(s => (
+          <details class="entry" id={s.id} data-area={s.area}>
+            <summary>
+              <span class="stamp">{s.date}<span>{s.area}</span></span>
+              <span class="question"><strong>{s.title}</strong><span>{s.summary}</span></span>
+              <span class="measure">{s.metric}<span class:list={['state',{published:s.article}]}>{s.status}</span></span>
+              <span class="expand" aria-hidden="true"></span>
+            </summary>
+            <div class="note">
+              <div class="text">
+                <h3>How I tested it</h3><p>{s.method}</p>
+                <h3>What I found</h3><p>{s.finding}</p>
+                <h3>What I’d do</h3><p>{s.decision}</p>
+                <div class="jump">
+                  {s.article && <a href={s.article}>Read the study <ArrowUpRight size={16}/></a>}
+                  {plans.some(p=>p.parent===s.id) && <a href={'#'+plans.find(p=>p.parent===s.id)?.id}>Next test <ArrowDown size={16}/></a>}
+                  <a href={'#'+s.id} aria-label={'Direct link to '+s.title}>Permalink #</a>
+                </div>
+              </div>
+              <figure class="comparison">
+                <figcaption>{s.chart}</figcaption>
+                {s.bars.map(([label,value,total])=>(
+                  <div class="measure-row">
+                    <span>{label}</span><b>{format(Number(value),Number(total))}</b>
+                    <div aria-hidden="true"><i style={{width:(100*Number(value)/(Number(total)||Math.max(...s.bars.map(row=>Number(row[1])))))+'%'}}></i></div>
+                  </div>
+                ))}
+              </figure>
+            </div>
+          </details>
+        ))}
+      </section>
+      <section id="next" aria-labelledby="next-label">
+        <div class="log-heading"><h2 id="next-label">Open questions</h2><span>Planned and paused studies</span></div>
+        {plans.map(p=>(
+          <details class="entry plan" id={p.id}>
+            <summary><span class="stamp" data-state={p.status}>{p.status}</span>
+              <span class="question"><strong>{p.title}</strong></span><span class="expand" aria-hidden="true"></span>
+            </summary>
+            <div class="note"><div class="text">
+              <h3>Proposed test</h3><p>{p.detail}</p><h3>What I’d measure</h3><p>{p.test}</p>
+              <div class="jump"><a href={'#'+p.parent}>Earlier experiment <ArrowUp size={16}/></a><a href={'#'+p.id} aria-label={'Direct link to '+p.title}>Permalink #</a></div>
+            </div></div>
+          </details>
+        ))}
+      </section>
+    </main>
+    <footer class="wrap notebook-foot"><span>Personal research by Praneeth Paikray</span>
+      <a href="#top">Back to top <ArrowUp size={16}/></a>
+    </footer>
+  </div>
+  <script>
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-topic]');
+    const rows = [...document.querySelectorAll<HTMLDetailsElement>('details[data-area]')];
+    const filters = document.querySelector<HTMLElement>('.topics')!;
+    filters.hidden = false;
+    function filter(topic:string) {
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.topic===topic)));
+      rows.forEach(row=>row.hidden=topic!=='All' && row.dataset.area!==topic);
+      const n = rows.filter(r=>!r.hidden).length;
+      document.getElementById('matches')!.textContent = n+(n===1?' experiment shown':' experiments shown');
+    }
+    buttons.forEach(b=>b.addEventListener('click',()=>filter(b.dataset.topic!)));
+    function openTarget() {
+      const item = document.getElementById(location.hash.slice(1));
+      if (!(item instanceof HTMLDetailsElement)) return;
+      if (item.hidden) filter('All');
+      item.open = true;
+      item.scrollIntoView({block:'start',behavior:'instant'});
+    }
+    window.addEventListener('hashchange',openTarget);
+    document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
+      if (a.hash===location.hash) openTarget();
+    }));
+    openTarget();
+    const keys = document.querySelectorAll<HTMLButtonElement>('[data-series]');
+    keys.forEach(key=>{
+      key.disabled=false;
+      key.addEventListener('click',()=>{
+        const reset=key.getAttribute('aria-pressed')==='true';
+        keys.forEach(k=>k.setAttribute('aria-pressed',String(!reset && k===key)));
+        document.querySelectorAll<SVGCircleElement>('circle[data-group]').forEach(dot=>{
+          dot.style.opacity=reset||dot.dataset.group===key.dataset.series?'1':'0.13';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

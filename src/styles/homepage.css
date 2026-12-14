@@ -203,3 +203,13 @@ body:has(.home-monograph) {
   .home-monograph *, .home-monograph *::before, .home-monograph *::after { transition:none !important }
   .pick:hover .cover, .pick:focus-visible .cover, .wordmark:hover img { transform:none }
 }
+
+/* Keep all four destinations on one line beside the social links. */
+@media (min-width:741px) and (max-width:960px) {
+  .bar, .bar nav, .bar .socials { gap:clamp(10px,1.6vw,15px) }
+  .bar nav { font-size:14px }
+  .bar .socials::before { margin-right:0 }
+}
+@media (max-width:440px) {
+  .bar nav:first-of-type { font-size:clamp(12px,3.45vw,15px); gap:5px }
+}
